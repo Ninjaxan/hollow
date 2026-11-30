@@ -212,6 +212,7 @@ exclude:
   - "godot/hollow-waterworks-arrival.pck"
   - "godot/hollow-waterworks-stations-1129.pck"
   - "godot/hollow-window-route-1129.pck"
+  - "godot/hollow-window-wash-voice-1130.pck"
   - "godot/hollow-wisp-1126.pck"
   - "godot/hollow-wisp-path-1128.pck"
   - "godot/hollow-wisp-wardrobe-1129.pck"
