@@ -1,6 +1,8 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-all-the-way-across-1130.pck"
+  - "godot/hollow-empty-bench-1130.pck"
   - "godot/hollow-orchard-reply-1130.pck"
   - "godot/hollow-orchard-sign-1130.pck"
   - "godot/hollow-coat-pegs-voice-1130.pck"
