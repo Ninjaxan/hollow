@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-alt-finale-1129.pck"
   - "godot/hollow-arrival-narration-1129.pck"
   - "godot/hollow-bell-register-1128.pck"
   - "godot/hollow-blue-waymarks-1128.pck"
@@ -161,6 +162,7 @@ exclude:
   - "godot/hollow-reading.pck"
   - "godot/hollow-replay-folio-1129.pck"
   - "godot/hollow-return-bells-1129.pck"
+  - "godot/hollow-return-clues-1129.pck"
   - "godot/hollow-return-waymarks-1129.pck"
   - "godot/hollow-river-dock.pck"
   - "godot/hollow-river-mooring-1129.pck"
