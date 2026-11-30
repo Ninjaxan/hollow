@@ -10,6 +10,33 @@
   const track = video.querySelector('track').track;
   const canvas = document.querySelector('#canvas');
   let showing = false;
+  const openingVoices = new Map([
+    ['res://art/story-voice/wisp-arrival.mp3', ['hollow-wisp-welcome-voice-1130.mp3', 134637]],
+    ['res://art/mara-voice/opening-letter.mp3', ['hollow-mara-opening-voice-1130.mp3', 112077]],
+  ]);
+  const preparedVoices = new Map();
+
+  const prepareOpeningVoices = () => {
+    for (const [path, [url]] of openingVoices) {
+      if (preparedVoices.has(path)) continue;
+      const audio = new Audio();
+      audio.preload = 'auto';
+      audio.src = url;
+      preparedVoices.set(path, audio);
+    }
+  };
+
+  window.hollowTakeOpeningVoice = (path, bytes) => {
+    const audio = preparedVoices.get(path);
+    if (!audio) return null;
+    preparedVoices.delete(path);
+    if (openingVoices.get(path)[1] === bytes && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+      return audio;
+    }
+    audio.removeAttribute('src');
+    audio.load();
+    return null;
+  };
 
   const formatTime = (seconds) => {
     const whole = Math.floor(seconds);
@@ -129,6 +156,7 @@
     video.muted = video.volume === 0;
     video.src = 'hollow-opening-story-voices.mp4';
     start();
+    prepareOpeningVoices();
     return true;
   };
 })();
