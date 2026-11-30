@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-under-sill-voice-1130.pck"
   - "godot/hollow-orchard-windfalls-voice-1130.pck"
   - "godot/hollow-complete-post-letter-1130.pck"
   - "godot/hollow-complete-linen-note-1130.pck"
