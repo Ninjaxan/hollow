@@ -50,7 +50,7 @@ body {
 	pointer-events: none;
 }
 
-#river-transition {
+.scene-transition {
 	position: fixed;
 	inset: 0;
 	z-index: 2;
@@ -59,28 +59,28 @@ body {
 	padding: 16px;
 	background: #10100eea;
 }
-#river-transition .field-plate {
+.scene-transition .field-plate {
 	box-sizing: border-box;
 	width: min(100%, 350px);
 	padding: 22px 24px;
 	text-align: center;
 	font: 23px/1.3 Georgia, serif;
 }
-#river-transition .field-plate::after {
+.scene-transition .field-plate::after {
 	display: block;
 	width: 44px;
 	height: 2px;
 	margin: 13px auto 0;
 	background: var(--brass);
 	content: "";
-	animation: river-lantern 1.5s ease-in-out infinite alternate;
+	animation: transition-lantern 1.5s ease-in-out infinite alternate;
 }
-@keyframes river-lantern {
+@keyframes transition-lantern {
 	from { opacity: .35; }
 	to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-	#river-transition .field-plate::after { animation: none; }
+	.scene-transition .field-plate::after { animation: none; }
 }
 
 #status {
@@ -211,8 +211,11 @@ progress::-moz-progress-bar { background: var(--brass); }
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
-		<div id="river-transition" hidden>
+		<div id="river-transition" class="scene-transition" hidden>
 			<div class="field-plate" role="status">Following Mara to the river…</div>
+		</div>
+		<div id="house-transition" class="scene-transition" hidden>
+			<div class="field-plate" role="status">Opening the old house…</div>
 		</div>
 		<script>
 window.hollowSetRiverTransition = (visible) => {
@@ -236,7 +239,7 @@ window.hollowSetRiverTransition = (visible) => {
 				</div>
 			</div>
 		</dialog>
-		<script src="hollow-opening.js?v=opening-voice-preload-1130"></script>
+		<script src="hollow-opening.js?v=house-opening-cue-1130"></script>
 
 
 
@@ -263,7 +266,7 @@ window.hollowSetRiverTransition = (visible) => {
 		</script>
 		<script src="hollow-orchard-search.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"hollow-orchard-search","mainPack":"hollow-opening-voice-preload-1130.pck","experimentalVK":true,"fileSizes":{"hollow-orchard-search.wasm":37695054,"hollow-opening-voice-preload-1130.pck":87668552},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"hollow-orchard-search","mainPack":"hollow-house-opening-cue-1130.pck","experimentalVK":true,"fileSizes":{"hollow-orchard-search.wasm":37695054,"hollow-house-opening-cue-1130.pck":87669160},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // Godot's web renderer compiles four lightmap-capable default programs per material up front. Hollow has no
 // lightmaps, so every real draw uses a DISABLE_LIGHTMAP program; the defaults only froze the page (100 of 186).

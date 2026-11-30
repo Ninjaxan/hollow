@@ -10,6 +10,17 @@
   const track = video.querySelector('track').track;
   const canvas = document.querySelector('#canvas');
   let showing = false;
+  const houseTransition = document.querySelector('#house-transition');
+  let houseTimeout;
+  window.hollowHouseWelcomeReady = (afterPaint) => {
+    if (houseTransition.hidden) return false;
+    clearTimeout(houseTimeout);
+    requestAnimationFrame(() => {
+      houseTransition.hidden = true;
+      requestAnimationFrame(afterPaint);
+    });
+    return true;
+  };
   const openingVoices = new Map([
     ['res://art/story-voice/wisp-arrival.mp3', ['hollow-wisp-welcome-voice-1130.mp3', 134637]],
     ['res://art/mara-voice/opening-letter.mp3', ['hollow-mara-opening-voice-1130.mp3', 112077]],
@@ -72,6 +83,8 @@
       video.pause();
       video.removeAttribute('src');
       video.load();
+      houseTransition.hidden = false;
+      houseTimeout = setTimeout(() => { houseTransition.hidden = true; }, 30000);
       dialog.close();
       canvas.focus({ preventScroll: true });
       onFinish();
