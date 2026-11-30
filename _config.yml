@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-doorstep-voice-1130.pck"
   - "godot/hollow-window-endings-1129.pck"
   - "godot/hollow-alt-finale-1129.pck"
   - "godot/hollow-arrival-narration-1129.pck"
