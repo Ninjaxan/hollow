@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-pump-return-resume-1130.pck"
   - "godot/hollow-three-nights-1130.pck"
   - "godot/hollow-complete-ribbon-spool-1130.pck"
   - "godot/hollow-maras-watch-window-1130.pck"
