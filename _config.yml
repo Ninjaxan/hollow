@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-river-transition-1130.pck"
   - "godot/hollow-river-light-1130.pck"
   - "godot/hollow-who-answered-1130.pck"
   - "godot/hollow-keepers-route-1130.pck"
