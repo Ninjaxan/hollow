@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-smallest-loaf-1130.pck"
   - "godot/hollow-crossing-aim-restore-1130.pck"
   - "godot/hollow-nells-balance-1130.pck"
   - "godot/hollow-pump-return-resume-1130.pck"
