@@ -1,6 +1,8 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-pump-plate-art-1130.pck"
+  - "godot/hollow-crossing-blue-line-art-1130.pck"
   - "godot/hollow-mobile-indexed-terrain-1201.pck"
   - "godot/hollow-washhouse-mending-art-1130.pck"
   - "godot/hollow-washhouse-tin-art-1130.pck"
