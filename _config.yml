@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-sign-in-rain-art-1201.pck"
   - "godot/hollow-morning-she-waved-art-1201.pck"
   - "godot/hollow-good-morning-art-1201.pck"
   - "godot/hollow-button-good-eye-art-1201.pck"
