@@ -282,6 +282,28 @@ const GODOT_THREADS_ENABLED = false;
 		return compileSource.call(this, shader, unused ? '#version 300 es\nprecision highp float;\nvoid main() {}\n' : source);
 	};
 }());
+// Keep iOS touch layouts at the same CSS size without drawing every native pixel.
+(function capAppleMobileCanvas() {
+	const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	const density = Math.min(window.devicePixelRatio || 1, 2.4);
+	if (!appleMobile || density === (window.devicePixelRatio || 1)) return;
+
+	const canvas = document.getElementById('canvas');
+	GODOT_CONFIG.canvasResizePolicy = 0;
+	function resizeGameCanvas() {
+		const width = window.innerWidth;
+		const height = window.innerHeight;
+		const pixelsWide = Math.round(width * density);
+		const pixelsHigh = Math.round(height * density);
+		if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+		if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+		canvas.style.width = width + 'px';
+		canvas.style.height = height + 'px';
+	}
+	resizeGameCanvas();
+	window.addEventListener('resize', resizeGameCanvas);
+}());
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
