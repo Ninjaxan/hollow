@@ -26,6 +26,20 @@
     track.mode = enabled ? 'showing' : 'disabled';
     captions.setAttribute('aria-pressed', String(enabled));
   };
+  const saveCaptionPreference = (preference) => {
+    captionPreference = preference;
+    try {
+      if (preference === null) localStorage.removeItem(captionsKey);
+      else localStorage.setItem(captionsKey, preference ? 'on' : 'off');
+    } catch {
+      // Keep the choice for this page even when storage is blocked.
+    }
+  };
+  window.hollowGetOpeningCaptionMode = () => captionPreference === null ? 0 : captionPreference ? 1 : 2;
+  window.hollowSetOpeningCaptionMode = (mode) => {
+    if (mode === 0) saveCaptionPreference(null);
+    else if (mode === 1 || mode === 2) saveCaptionPreference(mode === 1);
+  };
   let showing = false;
   window.hollowPrepareOpening = () => {
     if (window.hollowHasContinue !== false || showing || document.hidden || video.hasAttribute('src') || navigator.connection?.saveData) return;
@@ -267,13 +281,8 @@
       updatePosition();
     }, { signal });
     captions.addEventListener('click', () => {
-      captionPreference = track.mode !== 'showing';
+      saveCaptionPreference(track.mode !== 'showing');
       setCaptions(captionPreference);
-      try {
-        localStorage.setItem(captionsKey, captionPreference ? 'on' : 'off');
-      } catch {
-        // Keep the choice for this page even when storage is blocked.
-      }
     }, { signal });
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
