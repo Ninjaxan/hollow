@@ -12,7 +12,7 @@
   const openingSource = 'hollow-opening-story-web-1202.mp4';
   let showing = false;
   window.hollowPrepareOpening = () => {
-    if (showing || document.hidden || video.hasAttribute('src') || navigator.connection?.saveData) return;
+    if (window.hollowHasContinue !== false || showing || document.hidden || video.hasAttribute('src') || navigator.connection?.saveData) return;
     video.preload = 'metadata';
     video.src = openingSource;
   };
