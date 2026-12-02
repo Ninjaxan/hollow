@@ -3,6 +3,8 @@
   const video = dialog.querySelector('video');
   const skip = dialog.querySelector('[data-skip]');
   const play = dialog.querySelector('[data-play]');
+  const prompt = dialog.querySelector('.opening-prompt');
+  const loadMessage = dialog.querySelector('#opening-load-message');
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
   const position = dialog.querySelector('#opening-position-slider');
@@ -91,6 +93,7 @@
     const { signal } = events;
     let timeout;
     let pausedForResume = false;
+    let loadFailed = false;
     let playRequest;
     let seekInFlight = false;
     let pendingSeek = null;
@@ -98,7 +101,7 @@
     const updatePosition = () => {
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
       const elapsed = pendingSeek ?? video.currentTime;
-      position.disabled = duration <= 0;
+      position.disabled = loadFailed || duration <= 0;
       position.max = String(duration || 1);
       position.value = String(elapsed);
       showTime(elapsed, duration);
@@ -127,28 +130,47 @@
       onFinish();
     };
 
-    const armTimeout = () => {
-      clearTimeout(timeout);
-      if (!pausedForResume) timeout = setTimeout(finish, 15000);
-    };
-
-    const offerPlay = () => {
+    const offerPlay = (retry = false) => {
       clearTimeout(timeout);
       toggle.hidden = true;
-      play.hidden = false;
+      loadMessage.hidden = !retry;
+      play.textContent = retry ? 'Retry intro' : 'Play intro';
+      if (retry) play.setAttribute('aria-describedby', loadMessage.id);
+      else play.removeAttribute('aria-describedby');
+      prompt.hidden = false;
       play.focus({ preventScroll: true });
     };
 
+    const offerRetry = () => {
+      if (loadFailed) return;
+      loadFailed = true;
+      playRequest = null;
+      seekInFlight = false;
+      pendingSeek = null;
+      video.pause();
+      updatePosition();
+      offerPlay(true);
+    };
+
+    const armTimeout = () => {
+      clearTimeout(timeout);
+      if (!pausedForResume && prompt.hidden) timeout = setTimeout(offerRetry, 15000);
+    };
+
     const start = () => {
+      if (loadFailed) {
+        loadFailed = false;
+        video.load();
+      }
       pausedForResume = false;
-      play.hidden = true;
+      prompt.hidden = true;
       armTimeout();
       const request = video.play();
       playRequest = request;
       request.catch((error) => {
         if (signal.aborted || playRequest !== request) return;
         if (error.name === 'NotAllowedError') offerPlay();
-        else finish();
+        else offerRetry();
       });
     };
 
@@ -157,7 +179,7 @@
       playRequest = null;
       clearTimeout(timeout);
       video.pause();
-      play.hidden = true;
+      prompt.hidden = true;
       toggle.hidden = false;
       toggle.textContent = 'Resume';
     };
@@ -168,7 +190,7 @@
     };
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !pausedForResume && play.hidden && !video.ended) pausePlayback();
+      if (document.hidden && !pausedForResume && prompt.hidden && !video.ended) pausePlayback();
     }, { signal });
     skip.addEventListener('click', finish, { signal });
     play.addEventListener('click', () => {
@@ -203,7 +225,7 @@
       }
     }, { signal });
     video.addEventListener('ended', finish, { signal });
-    video.addEventListener('error', finish, { signal });
+    video.addEventListener('error', offerRetry, { signal });
     video.addEventListener('loadedmetadata', updatePosition, { signal });
     video.addEventListener('durationchange', updatePosition, { signal });
     video.addEventListener('seeked', () => {
@@ -216,14 +238,14 @@
     video.addEventListener('timeupdate', updatePosition, { signal });
     video.addEventListener('waiting', armTimeout, { signal });
     video.addEventListener('playing', () => {
-      if (pausedForResume) return;
+      if (pausedForResume || loadFailed) return;
       clearTimeout(timeout);
-      play.hidden = true;
+      prompt.hidden = true;
       toggle.hidden = false;
       toggle.textContent = 'Pause';
     }, { signal });
     video.addEventListener('pause', () => {
-      if (pausedForResume || !video.paused || video.ended || video.currentTime === 0) return;
+      if (pausedForResume || loadFailed || !video.paused || video.ended || video.currentTime === 0) return;
       if (document.hidden) pausePlayback();
       else offerPlay();
     }, { signal });

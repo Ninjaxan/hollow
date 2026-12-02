@@ -190,11 +190,21 @@ progress::-moz-progress-bar { background: var(--brass); }
 #hollow-opening button[aria-pressed="true"] { border-color: #836745; background: #35271c; }
 #hollow-opening [data-skip] { border-color: #604a32; background: #241a13; }
 #hollow-opening [data-skip]:hover { background: #3a291b; }
-#hollow-opening [data-play] {
+.opening-prompt {
 	position: absolute;
 	top: 50%;
 	left: 50%;
 	transform: translate(-50%, -50%);
+	width: max-content;
+	max-width: calc(100% - 32px);
+	text-align: center;
+}
+#opening-load-message {
+	margin: 0 0 12px;
+	padding: 8px 12px;
+	background: #16110f;
+}
+#hollow-opening [data-play] {
 	border-color: #a28255;
 	background: #2d2118;
 }
@@ -233,7 +243,10 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			<video playsinline preload="none" aria-label="Mara’s letter">
 				<track kind="captions" src="hollow-opening-story-voices.vtt" srclang="en" label="English">
 			</video>
-			<button type="button" data-play hidden>Play intro</button>
+			<div class="opening-prompt" hidden>
+				<p id="opening-load-message" role="status" hidden>The opening video couldn’t load.</p>
+				<button type="button" data-play>Play intro</button>
+			</div>
 			<div class="opening-controls">
 				<div class="opening-position">
 					<div class="status-label"><span class="opening-title">Mara’s letter</span><span data-time aria-hidden="true">0:00</span></div>
@@ -246,7 +259,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				</div>
 			</div>
 		</dialog>
-		<script src="hollow-opening.js?v=opening-background-pause-1202"></script>
+		<script src="hollow-opening.js?v=opening-retry-1202"></script>
 
 
 
