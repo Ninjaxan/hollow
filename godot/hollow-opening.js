@@ -91,15 +91,20 @@
     const { signal } = events;
     let timeout;
     let pausedByPlayer = false;
-    let scrubbing = false;
+    let pendingSeek = null;
 
     const updatePosition = () => {
-      if (scrubbing) return;
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
+      const elapsed = pendingSeek ?? video.currentTime;
       position.disabled = duration <= 0;
       position.max = String(duration || 1);
-      position.value = String(video.currentTime);
-      showTime(video.currentTime, duration);
+      position.value = String(elapsed);
+      showTime(elapsed, duration);
+    };
+
+    const seekTo = (seconds) => {
+      // Leave a frame at the end so seeking while paused cannot finish the intro.
+      video.currentTime = Math.min(seconds, Math.max(0, video.duration - 0.1));
     };
 
     const finish = () => {
@@ -158,19 +163,9 @@
     }, { signal });
     toggle.addEventListener('click', togglePlayback, { signal });
     position.addEventListener('input', () => {
-      scrubbing = true;
-      showTime(position.valueAsNumber, video.duration);
-    }, { signal });
-    position.addEventListener('change', () => {
-      scrubbing = false;
-      if (!position.disabled) {
-        // Leave a frame at the end so seeking while paused cannot finish the intro.
-        video.currentTime = Math.min(position.valueAsNumber, Math.max(0, video.duration - 0.1));
-      }
-      updatePosition();
-    }, { signal });
-    position.addEventListener('pointercancel', () => {
-      scrubbing = false;
+      if (position.disabled) return;
+      if (video.seeking) pendingSeek = position.valueAsNumber;
+      else seekTo(position.valueAsNumber);
       updatePosition();
     }, { signal });
     captions.addEventListener('click', () => {
@@ -197,6 +192,12 @@
     video.addEventListener('error', finish, { signal });
     video.addEventListener('loadedmetadata', updatePosition, { signal });
     video.addEventListener('durationchange', updatePosition, { signal });
+    video.addEventListener('seeked', () => {
+      const target = pendingSeek;
+      pendingSeek = null;
+      if (target !== null) seekTo(target);
+      updatePosition();
+    }, { signal });
     video.addEventListener('timeupdate', updatePosition, { signal });
     video.addEventListener('waiting', armTimeout, { signal });
     video.addEventListener('playing', () => {
