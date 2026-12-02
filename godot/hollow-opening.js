@@ -10,6 +10,18 @@
   const track = video.querySelector('track').track;
   const canvas = document.querySelector('#canvas');
   const openingSource = 'hollow-opening-story-web-1202.mp4';
+  const captionsKey = 'hollow-opening-captions';
+  let captionPreference = null;
+  try {
+    const stored = localStorage.getItem(captionsKey);
+    if (stored === 'on' || stored === 'off') captionPreference = stored === 'on';
+  } catch {
+    // Captions remain available when the browser blocks storage.
+  }
+  const setCaptions = (enabled) => {
+    track.mode = enabled ? 'showing' : 'disabled';
+    captions.setAttribute('aria-pressed', String(enabled));
+  };
   let showing = false;
   window.hollowPrepareOpening = () => {
     if (window.hollowHasContinue !== false || showing || document.hidden || video.hasAttribute('src') || navigator.connection?.saveData) return;
@@ -137,9 +149,13 @@
     }, { signal });
     toggle.addEventListener('click', togglePlayback, { signal });
     captions.addEventListener('click', () => {
-      const enabled = track.mode !== 'showing';
-      track.mode = enabled ? 'showing' : 'disabled';
-      captions.setAttribute('aria-pressed', String(enabled));
+      captionPreference = track.mode !== 'showing';
+      setCaptions(captionPreference);
+      try {
+        localStorage.setItem(captionsKey, captionPreference ? 'on' : 'off');
+      } catch {
+        // Keep the choice for this page even when storage is blocked.
+      }
     }, { signal });
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
@@ -171,8 +187,10 @@
     dialog.focus({ preventScroll: true });
     progress.value = 0;
     time.textContent = '0:00';
-    video.volume = Math.max(0, Math.min(1, Number(volume)));
-    video.muted = video.volume === 0;
+    const openingVolume = Math.max(0, Math.min(1, Number(volume)));
+    video.volume = openingVolume;
+    video.muted = openingVolume === 0;
+    setCaptions(captionPreference ?? video.muted);
     if (!video.hasAttribute('src') || video.error) video.src = openingSource;
     start();
     prepareOpeningVoices();
