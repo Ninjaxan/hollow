@@ -5,6 +5,7 @@
   const play = dialog.querySelector('[data-play]');
   const prompt = dialog.querySelector('.opening-prompt');
   const loadMessage = dialog.querySelector('#opening-load-message');
+  const transcript = dialog.querySelector('#opening-transcript');
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
   const position = dialog.querySelector('#opening-position-slider');
@@ -134,6 +135,7 @@
       clearTimeout(timeout);
       toggle.hidden = true;
       loadMessage.hidden = !retry;
+      transcript.hidden = !retry;
       play.textContent = retry ? 'Retry intro' : 'Play intro';
       if (retry) play.setAttribute('aria-describedby', loadMessage.id);
       else play.removeAttribute('aria-describedby');
@@ -160,6 +162,7 @@
     const start = () => {
       if (loadFailed) {
         loadFailed = false;
+        transcript.open = false;
         video.load();
       }
       pausedForResume = false;
