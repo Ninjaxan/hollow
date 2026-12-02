@@ -90,7 +90,8 @@
     const events = new AbortController();
     const { signal } = events;
     let timeout;
-    let pausedByPlayer = false;
+    let pausedForResume = false;
+    let playRequest;
     let seekInFlight = false;
     let pendingSeek = null;
 
@@ -128,7 +129,7 @@
 
     const armTimeout = () => {
       clearTimeout(timeout);
-      if (!pausedByPlayer) timeout = setTimeout(finish, 15000);
+      if (!pausedForResume) timeout = setTimeout(finish, 15000);
     };
 
     const offerPlay = () => {
@@ -139,27 +140,36 @@
     };
 
     const start = () => {
-      pausedByPlayer = false;
+      pausedForResume = false;
       play.hidden = true;
       armTimeout();
-      video.play().catch((error) => {
-        if (signal.aborted) return;
+      const request = video.play();
+      playRequest = request;
+      request.catch((error) => {
+        if (signal.aborted || playRequest !== request) return;
         if (error.name === 'NotAllowedError') offerPlay();
         else finish();
       });
     };
 
-    const togglePlayback = () => {
-      if (pausedByPlayer) {
-        start();
-        return;
-      }
-      pausedByPlayer = true;
+    const pausePlayback = () => {
+      pausedForResume = true;
+      playRequest = null;
       clearTimeout(timeout);
       video.pause();
+      play.hidden = true;
+      toggle.hidden = false;
       toggle.textContent = 'Resume';
     };
 
+    const togglePlayback = () => {
+      if (pausedForResume) start();
+      else pausePlayback();
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !pausedForResume && play.hidden && !video.ended) pausePlayback();
+    }, { signal });
     skip.addEventListener('click', finish, { signal });
     play.addEventListener('click', () => {
       dialog.focus({ preventScroll: true });
@@ -206,13 +216,16 @@
     video.addEventListener('timeupdate', updatePosition, { signal });
     video.addEventListener('waiting', armTimeout, { signal });
     video.addEventListener('playing', () => {
+      if (pausedForResume) return;
       clearTimeout(timeout);
       play.hidden = true;
       toggle.hidden = false;
       toggle.textContent = 'Pause';
     }, { signal });
     video.addEventListener('pause', () => {
-      if (!pausedByPlayer && !video.ended && video.currentTime > 0) offerPlay();
+      if (pausedForResume || !video.paused || video.ended || video.currentTime === 0) return;
+      if (document.hidden) pausePlayback();
+      else offerPlay();
     }, { signal });
 
     toggle.hidden = true;
@@ -223,7 +236,8 @@
     setCaptions(captionPreference ?? video.muted);
     if (!video.hasAttribute('src') || video.error) video.src = openingSource;
     updatePosition();
-    start();
+    if (document.hidden) pausePlayback();
+    else start();
     prepareOpeningVoices();
     return true;
   };
