@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-ios-adaptive-3d-1201.pck"
   - "godot/hollow-nell-post-letter-art-1201.pck"
   - "godot/hollow-ios-shadow-atlas-1201.pck"
   - "godot/hollow-flood-docket-art-1201.pck"
