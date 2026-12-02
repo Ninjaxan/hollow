@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-web-lean-intro-1202.pck"
   - "godot/hollow-keeper-choice-resume-1201.pck"
   - "godot/hollow-keeper-choice-save-1201.pck"
   - "godot/hollow-ios-resolution-recovery-1202.pck"

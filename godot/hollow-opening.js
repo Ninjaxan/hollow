@@ -83,7 +83,7 @@
     position.setAttribute('aria-valuetext', duration > 0 ? `${elapsed} of ${total}` : elapsed);
   };
 
-  window.hollowPlayOpening = (onFinish, volume) => {
+  window.hollowPlayOpening = (onFinish, volume, replay = false) => {
     if (showing || typeof dialog.showModal !== 'function') return false;
     try {
       dialog.showModal();
@@ -126,8 +126,10 @@
       video.pause();
       video.removeAttribute('src');
       video.load();
-      houseTransition.hidden = false;
-      houseTimeout = setTimeout(() => { houseTransition.hidden = true; }, 30000);
+      if (!replay) {
+        houseTransition.hidden = false;
+        houseTimeout = setTimeout(() => { houseTransition.hidden = true; }, 30000);
+      }
       dialog.close();
       canvas.focus({ preventScroll: true });
       onFinish();
@@ -297,6 +299,7 @@
 
     toggle.hidden = true;
     updateReadButton();
+    skip.textContent = replay ? 'Back to title' : 'Skip intro';
     dialog.focus({ preventScroll: true });
     const openingVolume = Math.max(0, Math.min(1, Number(volume)));
     video.volume = openingVolume;
@@ -306,7 +309,7 @@
     updatePosition();
     if (document.hidden) pausePlayback();
     else start();
-    prepareOpeningVoices();
+    if (!replay) prepareOpeningVoices();
     return true;
   };
 })();
