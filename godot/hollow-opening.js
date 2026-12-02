@@ -9,19 +9,31 @@
   const read = dialog.querySelector('[data-read]');
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
+  const speed = dialog.querySelector('[data-speed]');
   const position = dialog.querySelector('#opening-position-slider');
   const time = dialog.querySelector('[data-time]');
   const track = video.querySelector('track').track;
   const canvas = document.querySelector('#canvas');
   const openingSource = 'hollow-opening-story-web-1202.mp4';
   const captionsKey = 'hollow-opening-captions';
+  const speedKey = 'hollow-opening-speed';
   let captionPreference = null;
+  let slowPlayback = false;
   try {
     const stored = localStorage.getItem(captionsKey);
     if (stored === 'on' || stored === 'off') captionPreference = stored === 'on';
+    slowPlayback = localStorage.getItem(speedKey) === '0.8';
   } catch {
-    // Captions remain available when the browser blocks storage.
+    // Caption and speed controls work even when the browser blocks storage.
   }
+  const applyPlaybackSpeed = () => {
+    const rate = slowPlayback ? 0.8 : 1;
+    video.defaultPlaybackRate = rate;
+    video.playbackRate = rate;
+    video.preservesPitch = true;
+    speed.textContent = slowPlayback ? '0.8×' : '1×';
+    speed.setAttribute('aria-pressed', String(slowPlayback));
+  };
   const setCaptions = (enabled) => {
     track.mode = enabled ? 'showing' : 'disabled';
     captions.setAttribute('aria-pressed', String(enabled));
@@ -120,6 +132,7 @@
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
       const elapsed = pendingSeek ?? video.currentTime;
       position.disabled = reading || loadFailed || duration <= 0;
+      speed.hidden = !videoRequested || reading || loadFailed;
       position.max = String(duration || 1);
       position.value = String(elapsed);
       showTime(elapsed, duration);
@@ -195,7 +208,9 @@
         loadFailed = false;
         transcript.open = false;
         video.load();
+        applyPlaybackSpeed();
       }
+      updatePosition();
       pausedForResume = false;
       updateReadButton();
       prompt.hidden = true;
@@ -284,6 +299,16 @@
       saveCaptionPreference(track.mode !== 'showing');
       setCaptions(captionPreference);
     }, { signal });
+    speed.addEventListener('click', () => {
+      slowPlayback = !slowPlayback;
+      applyPlaybackSpeed();
+      try {
+        if (slowPlayback) localStorage.setItem(speedKey, '0.8');
+        else localStorage.removeItem(speedKey);
+      } catch {
+        // Keep the choice for this page even when storage is blocked.
+      }
+    }, { signal });
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
       if (reading && videoRequested) closeTranscript();
@@ -331,6 +356,7 @@
     const openingVolume = Math.max(0, Math.min(1, Number(volume)));
     video.volume = openingVolume;
     video.muted = openingVolume === 0;
+    applyPlaybackSpeed();
     if (readFirst) {
       track.mode = 'disabled';
       captions.hidden = true;

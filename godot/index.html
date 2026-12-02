@@ -188,6 +188,7 @@ progress::-moz-progress-bar { background: var(--brass); }
 #hollow-opening button:hover { background: #30251c; }
 #hollow-opening :is(button, summary, input):focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
 #hollow-opening button[aria-pressed="true"] { border-color: #836745; background: #35271c; }
+#hollow-opening [data-speed] { min-width: 56px; }
 #hollow-opening [data-skip] { border-color: #604a32; background: #241a13; }
 #hollow-opening [data-skip]:hover { background: #3a291b; }
 .opening-prompt {
@@ -288,12 +289,13 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				<div class="opening-actions">
 					<button type="button" data-toggle aria-keyshortcuts="Space" hidden>Pause</button>
 					<button type="button" data-captions aria-label="English captions" aria-pressed="false">CC</button>
+					<button type="button" data-speed aria-label="Slow playback (0.8×)" aria-pressed="false" title="Slow playback" hidden>1×</button>
 					<button type="button" data-read aria-label="Read Mara’s letter">Letter</button>
 					<button type="button" data-skip>Skip intro</button>
 				</div>
 			</div>
 		</dialog>
-		<script src="hollow-opening.js?v=opening-title-captions-1202"></script>
+		<script src="hollow-opening.js?v=opening-speed-1202"></script>
 
 
 
