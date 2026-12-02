@@ -166,9 +166,11 @@ progress::-moz-progress-bar { background: var(--brass); }
 .opening-position .status-label { margin-bottom: 7px; }
 .opening-title { font: 19px/1.2 Georgia, serif; }
 [data-time] { color: var(--muted); font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.opening-scrub { display: flex; align-items: center; gap: 8px; }
 #opening-position-slider {
 	display: block;
-	width: 100%;
+	flex: 1;
+	min-width: 0;
 	height: 28px;
 	margin: 0;
 	accent-color: #d1a774;
@@ -189,6 +191,8 @@ progress::-moz-progress-bar { background: var(--brass); }
 #hollow-opening :is(button, summary, input):focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
 #hollow-opening button[aria-pressed="true"] { border-color: #836745; background: #35271c; }
 #hollow-opening [data-speed] { min-width: 56px; }
+#hollow-opening [data-rewind] { padding-inline: 6px; }
+#hollow-opening [data-rewind]:disabled { opacity: .45; background: transparent; cursor: default; }
 #hollow-opening [data-skip] { border-color: #604a32; background: #241a13; }
 #hollow-opening [data-skip]:hover { background: #3a291b; }
 .opening-prompt {
@@ -284,7 +288,10 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			<div class="opening-controls">
 				<div class="opening-position">
 					<div class="status-label"><span class="opening-title">Mara’s letter</span><span data-time aria-hidden="true">0:00</span></div>
-					<input type="range" id="opening-position-slider" aria-label="Intro playback position" min="0" max="1" step="1" value="0" disabled>
+					<div class="opening-scrub">
+						<button type="button" data-rewind aria-label="Rewind five seconds" title="Rewind five seconds" disabled>↶ 5s</button>
+						<input type="range" id="opening-position-slider" aria-label="Intro playback position" min="0" max="1" step="1" value="0" disabled>
+					</div>
 				</div>
 				<div class="opening-actions">
 					<button type="button" data-toggle aria-keyshortcuts="Space" hidden>Pause</button>
@@ -295,7 +302,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				</div>
 			</div>
 		</dialog>
-		<script src="hollow-opening.js?v=opening-speed-1202"></script>
+		<script src="hollow-opening.js?v=opening-rewind-1202"></script>
 
 
 

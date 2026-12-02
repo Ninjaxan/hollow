@@ -10,6 +10,7 @@
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
   const speed = dialog.querySelector('[data-speed]');
+  const rewind = dialog.querySelector('[data-rewind]');
   const position = dialog.querySelector('#opening-position-slider');
   const time = dialog.querySelector('[data-time]');
   const track = video.querySelector('track').track;
@@ -132,6 +133,7 @@
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
       const elapsed = pendingSeek ?? video.currentTime;
       position.disabled = reading || loadFailed || duration <= 0;
+      rewind.disabled = position.disabled;
       speed.hidden = !videoRequested || reading || loadFailed;
       position.max = String(duration || 1);
       position.value = String(elapsed);
@@ -144,6 +146,13 @@
       if (Math.abs(video.currentTime - target) < 0.001) return;
       seekInFlight = true;
       video.currentTime = target;
+    };
+
+    const requestSeek = (seconds) => {
+      if (position.disabled) return;
+      if (seekInFlight || video.seeking) pendingSeek = seconds;
+      else seekTo(seconds);
+      updatePosition();
     };
 
     const finish = () => {
@@ -289,11 +298,9 @@
       start();
     }, { signal });
     toggle.addEventListener('click', togglePlayback, { signal });
-    position.addEventListener('input', () => {
-      if (position.disabled) return;
-      if (seekInFlight || video.seeking) pendingSeek = position.valueAsNumber;
-      else seekTo(position.valueAsNumber);
-      updatePosition();
+    position.addEventListener('input', () => requestSeek(position.valueAsNumber), { signal });
+    rewind.addEventListener('click', () => {
+      requestSeek(Math.max(0, (pendingSeek ?? video.currentTime) - 5));
     }, { signal });
     captions.addEventListener('click', () => {
       saveCaptionPreference(track.mode !== 'showing');
