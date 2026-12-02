@@ -9,7 +9,13 @@
   const time = dialog.querySelector('[data-time]');
   const track = video.querySelector('track').track;
   const canvas = document.querySelector('#canvas');
+  const openingSource = 'hollow-opening-story-web-1202.mp4';
   let showing = false;
+  window.hollowPrepareOpening = () => {
+    if (showing || document.hidden || video.hasAttribute('src') || navigator.connection?.saveData) return;
+    video.preload = 'metadata';
+    video.src = openingSource;
+  };
   const houseTransition = document.querySelector('#house-transition');
   let houseTimeout;
   window.hollowHouseWelcomeReady = (afterPaint) => {
@@ -167,7 +173,7 @@
     time.textContent = '0:00';
     video.volume = Math.max(0, Math.min(1, Number(volume)));
     video.muted = video.volume === 0;
-    video.src = 'hollow-opening-story-web-1202.mp4';
+    if (!video.hasAttribute('src') || video.error) video.src = openingSource;
     start();
     prepareOpeningVoices();
     return true;

@@ -240,7 +240,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				</div>
 			</div>
 		</dialog>
-		<script src="hollow-opening.js?v=story-web-1202"></script>
+		<script src="hollow-opening.js?v=opening-warm-1202"></script>
 
 
 
@@ -411,6 +411,7 @@ const engine = new Engine(GODOT_CONFIG);
 			},
 		}).then(() => {
 			setStatusMode('hidden');
+			requestAnimationFrame(() => window.hollowPrepareOpening?.());
 		}, displayFailureNotice);
 	}
 }());
