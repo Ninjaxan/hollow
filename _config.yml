@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-mobile-towpath-mesh-rings-1201.pck"
   - "godot/hollow-as-far-as-the-gate-art-1201.pck"
   - "godot/hollow-dawn-garden-gate-art-1201.pck"
   - "godot/hollow-mobile-offscreen-lighting-1201.pck"
