@@ -83,7 +83,7 @@
     position.setAttribute('aria-valuetext', duration > 0 ? `${elapsed} of ${total}` : elapsed);
   };
 
-  window.hollowPlayOpening = (onFinish, volume, replay = false) => {
+  window.hollowPlayOpening = (onFinish, volume, replay = false, readFirst = false) => {
     if (showing || typeof dialog.showModal !== 'function') return false;
     try {
       dialog.showModal();
@@ -97,6 +97,7 @@
     let pausedForResume = false;
     let loadFailed = false;
     let reading = false;
+    let videoRequested = false;
     let playRequest;
     let seekInFlight = false;
     let pendingSeek = null;
@@ -166,7 +167,16 @@
       if (!pausedForResume && prompt.hidden) timeout = setTimeout(offerRetry, 15000);
     };
 
+    const requestVideo = () => {
+      if (videoRequested) return;
+      videoRequested = true;
+      captions.hidden = false;
+      setCaptions(captionPreference ?? video.muted);
+      if (!video.hasAttribute('src') || video.error) video.src = openingSource;
+    };
+
     const start = () => {
+      requestVideo();
       if (loadFailed) {
         loadFailed = false;
         transcript.open = false;
@@ -202,8 +212,9 @@
 
     const updateReadButton = () => {
       read.hidden = loadFailed;
-      read.textContent = reading ? 'Back to video' : 'Letter';
-      read.setAttribute('aria-label', reading ? 'Back to video' : 'Read Mara’s letter');
+      const label = videoRequested ? 'Back to video' : 'Watch video';
+      read.textContent = reading ? label : 'Letter';
+      read.setAttribute('aria-label', reading ? label : 'Read Mara’s letter');
     };
 
     const closeTranscript = () => {
@@ -217,11 +228,7 @@
       toggle.focus({ preventScroll: true });
     };
 
-    read.addEventListener('click', () => {
-      if (reading) {
-        closeTranscript();
-        return;
-      }
+    const openTranscript = () => {
       pausePlayback();
       reading = true;
       toggle.hidden = true;
@@ -234,6 +241,15 @@
       updateReadButton();
       updatePosition();
       transcript.querySelector('summary').focus({ preventScroll: true });
+    };
+
+    read.addEventListener('click', () => {
+      if (reading) {
+        closeTranscript();
+        if (!videoRequested) start();
+      } else {
+        openTranscript();
+      }
     }, { signal });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !pausedForResume && prompt.hidden && !video.ended) pausePlayback();
@@ -261,7 +277,7 @@
     }, { signal });
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
-      if (reading) closeTranscript();
+      if (reading && videoRequested) closeTranscript();
       else finish();
     }, { signal });
     dialog.addEventListener('keydown', (event) => {
@@ -272,7 +288,9 @@
       }
     }, { signal });
     video.addEventListener('ended', finish, { signal });
-    video.addEventListener('error', offerRetry, { signal });
+    video.addEventListener('error', () => {
+      if (videoRequested) offerRetry();
+    }, { signal });
     video.addEventListener('loadedmetadata', updatePosition, { signal });
     video.addEventListener('durationchange', updatePosition, { signal });
     video.addEventListener('seeked', () => {
@@ -304,11 +322,20 @@
     const openingVolume = Math.max(0, Math.min(1, Number(volume)));
     video.volume = openingVolume;
     video.muted = openingVolume === 0;
-    setCaptions(captionPreference ?? video.muted);
-    if (!video.hasAttribute('src') || video.error) video.src = openingSource;
-    updatePosition();
-    if (document.hidden) pausePlayback();
-    else start();
+    if (readFirst) {
+      track.mode = 'disabled';
+      captions.hidden = true;
+      if (video.hasAttribute('src')) {
+        video.removeAttribute('src');
+        video.load();
+      }
+      openTranscript();
+    } else {
+      requestVideo();
+      updatePosition();
+      if (document.hidden) pausePlayback();
+      else start();
+    }
     if (!replay) prepareOpeningVoices();
     return true;
   };
