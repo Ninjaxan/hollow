@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-opening-title-mobile-1202.pck"
   - "godot/hollow-opening-title-replay-1202.pck"
   - "godot/hollow-river-lean-1202.pck"
   - "godot/hollow-towpath-view-warmup-1202.pck"
