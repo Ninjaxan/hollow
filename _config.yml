@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-recovered-continue-1201.pck"
   - "godot/hollow-checkpoint-backup-1201.pck"
   - "godot/hollow-checkpoint-recovery-1201.pck"
   - "godot/hollow-checkpoint-capacity-1201.pck"
