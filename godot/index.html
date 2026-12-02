@@ -287,7 +287,8 @@ const GODOT_THREADS_ENABLED = false;
 	const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
 		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 	window.hollowAppleMobile = appleMobile;
-	const density = Math.min(window.devicePixelRatio || 1, 2.4);
+	const phone = /iPhone|iPod/.test(navigator.userAgent);
+	const density = Math.min(window.devicePixelRatio || 1, phone ? 2 : 2.4);
 	if (!appleMobile || density === (window.devicePixelRatio || 1)) return;
 
 	const canvas = document.getElementById('canvas');
