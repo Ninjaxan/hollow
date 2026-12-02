@@ -1,6 +1,7 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-dawn-both-birds-art-1201.pck"
   - "godot/hollow-dawn-paper-birds-art-1201.pck"
   - "godot/hollow-mobile-towpath-location-cache-1201.pck"
   - "godot/hollow-mobile-skiff-cull-1201.pck"
