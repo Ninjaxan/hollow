@@ -167,7 +167,7 @@
     time.textContent = '0:00';
     video.volume = Math.max(0, Math.min(1, Number(volume)));
     video.muted = video.volume === 0;
-    video.src = 'hollow-opening-story-voices.mp4';
+    video.src = 'hollow-opening-story-web-1202.mp4';
     start();
     prepareOpeningVoices();
     return true;
