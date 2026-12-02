@@ -173,7 +173,7 @@ progress::-moz-progress-bar { background: var(--brass); }
 	margin: 0;
 	accent-color: #d1a774;
 }
-.opening-actions { display: flex; gap: 4px; }
+.opening-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 #hollow-opening button {
 	min-height: 44px;
 	min-width: 44px;
@@ -288,11 +288,12 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				<div class="opening-actions">
 					<button type="button" data-toggle aria-keyshortcuts="Space" hidden>Pause</button>
 					<button type="button" data-captions aria-label="English captions" aria-pressed="false">CC</button>
+					<button type="button" data-read aria-label="Read Mara’s letter">Letter</button>
 					<button type="button" data-skip>Skip intro</button>
 				</div>
 			</div>
 		</dialog>
-		<script src="hollow-opening.js?v=opening-transcript-1202"></script>
+		<script src="hollow-opening.js?v=opening-letter-choice-1202"></script>
 
 
 

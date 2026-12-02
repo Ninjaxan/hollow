@@ -6,6 +6,7 @@
   const prompt = dialog.querySelector('.opening-prompt');
   const loadMessage = dialog.querySelector('#opening-load-message');
   const transcript = dialog.querySelector('#opening-transcript');
+  const read = dialog.querySelector('[data-read]');
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
   const position = dialog.querySelector('#opening-position-slider');
@@ -95,6 +96,7 @@
     let timeout;
     let pausedForResume = false;
     let loadFailed = false;
+    let reading = false;
     let playRequest;
     let seekInFlight = false;
     let pendingSeek = null;
@@ -102,7 +104,7 @@
     const updatePosition = () => {
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
       const elapsed = pendingSeek ?? video.currentTime;
-      position.disabled = loadFailed || duration <= 0;
+      position.disabled = reading || loadFailed || duration <= 0;
       position.max = String(duration || 1);
       position.value = String(elapsed);
       showTime(elapsed, duration);
@@ -134,8 +136,10 @@
     const offerPlay = (retry = false) => {
       clearTimeout(timeout);
       toggle.hidden = true;
+      play.hidden = false;
       loadMessage.hidden = !retry;
       transcript.hidden = !retry;
+      updateReadButton();
       play.textContent = retry ? 'Retry intro' : 'Play intro';
       if (retry) play.setAttribute('aria-describedby', loadMessage.id);
       else play.removeAttribute('aria-describedby');
@@ -146,6 +150,7 @@
     const offerRetry = () => {
       if (loadFailed) return;
       loadFailed = true;
+      reading = false;
       playRequest = null;
       seekInFlight = false;
       pendingSeek = null;
@@ -166,6 +171,7 @@
         video.load();
       }
       pausedForResume = false;
+      updateReadButton();
       prompt.hidden = true;
       armTimeout();
       const request = video.play();
@@ -192,6 +198,41 @@
       else pausePlayback();
     };
 
+    const updateReadButton = () => {
+      read.hidden = loadFailed;
+      read.textContent = reading ? 'Back to video' : 'Letter';
+      read.setAttribute('aria-label', reading ? 'Back to video' : 'Read Mara’s letter');
+    };
+
+    const closeTranscript = () => {
+      reading = false;
+      transcript.open = false;
+      transcript.hidden = true;
+      prompt.hidden = true;
+      toggle.hidden = false;
+      updateReadButton();
+      updatePosition();
+      toggle.focus({ preventScroll: true });
+    };
+
+    read.addEventListener('click', () => {
+      if (reading) {
+        closeTranscript();
+        return;
+      }
+      pausePlayback();
+      reading = true;
+      toggle.hidden = true;
+      play.hidden = true;
+      loadMessage.hidden = true;
+      transcript.hidden = false;
+      transcript.open = true;
+      prompt.hidden = false;
+      prompt.scrollTop = 0;
+      updateReadButton();
+      updatePosition();
+      transcript.querySelector('summary').focus({ preventScroll: true });
+    }, { signal });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !pausedForResume && prompt.hidden && !video.ended) pausePlayback();
     }, { signal });
@@ -218,7 +259,8 @@
     }, { signal });
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
-      finish();
+      if (reading) closeTranscript();
+      else finish();
     }, { signal });
     dialog.addEventListener('keydown', (event) => {
       event.stopPropagation();
@@ -254,6 +296,7 @@
     }, { signal });
 
     toggle.hidden = true;
+    updateReadButton();
     dialog.focus({ preventScroll: true });
     const openingVolume = Math.max(0, Math.min(1, Number(volume)));
     video.volume = openingVolume;
