@@ -91,6 +91,7 @@
     const { signal } = events;
     let timeout;
     let pausedByPlayer = false;
+    let seekInFlight = false;
     let pendingSeek = null;
 
     const updatePosition = () => {
@@ -104,7 +105,10 @@
 
     const seekTo = (seconds) => {
       // Leave a frame at the end so seeking while paused cannot finish the intro.
-      video.currentTime = Math.min(seconds, Math.max(0, video.duration - 0.1));
+      const target = Math.min(seconds, Math.max(0, video.duration - 0.1));
+      if (Math.abs(video.currentTime - target) < 0.001) return;
+      seekInFlight = true;
+      video.currentTime = target;
     };
 
     const finish = () => {
@@ -164,7 +168,7 @@
     toggle.addEventListener('click', togglePlayback, { signal });
     position.addEventListener('input', () => {
       if (position.disabled) return;
-      if (video.seeking) pendingSeek = position.valueAsNumber;
+      if (seekInFlight || video.seeking) pendingSeek = position.valueAsNumber;
       else seekTo(position.valueAsNumber);
       updatePosition();
     }, { signal });
@@ -193,6 +197,7 @@
     video.addEventListener('loadedmetadata', updatePosition, { signal });
     video.addEventListener('durationchange', updatePosition, { signal });
     video.addEventListener('seeked', () => {
+      seekInFlight = false;
       const target = pendingSeek;
       pendingSeek = null;
       if (target !== null) seekTo(target);
