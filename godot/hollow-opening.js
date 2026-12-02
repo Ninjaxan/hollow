@@ -5,7 +5,7 @@
   const play = dialog.querySelector('[data-play]');
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
-  const progress = dialog.querySelector('#opening-progress');
+  const position = dialog.querySelector('#opening-position-slider');
   const time = dialog.querySelector('[data-time]');
   const track = video.querySelector('track').track;
   const canvas = document.querySelector('#canvas');
@@ -72,12 +72,11 @@
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
   };
 
-  const updatePosition = () => {
-    const duration = Number.isFinite(video.duration) ? video.duration : 0;
-    progress.value = duration > 0 ? video.currentTime / duration : 0;
-    time.textContent = duration > 0
-      ? `${formatTime(video.currentTime)} / ${formatTime(duration)}`
-      : formatTime(video.currentTime);
+  const showTime = (seconds, duration) => {
+    const elapsed = formatTime(seconds);
+    const total = formatTime(duration);
+    time.textContent = duration > 0 ? `${elapsed} / ${total}` : elapsed;
+    position.setAttribute('aria-valuetext', duration > 0 ? `${elapsed} of ${total}` : elapsed);
   };
 
   window.hollowPlayOpening = (onFinish, volume) => {
@@ -92,6 +91,16 @@
     const { signal } = events;
     let timeout;
     let pausedByPlayer = false;
+    let scrubbing = false;
+
+    const updatePosition = () => {
+      if (scrubbing) return;
+      const duration = Number.isFinite(video.duration) ? video.duration : 0;
+      position.disabled = duration <= 0;
+      position.max = String(duration || 1);
+      position.value = String(video.currentTime);
+      showTime(video.currentTime, duration);
+    };
 
     const finish = () => {
       if (signal.aborted) return;
@@ -148,6 +157,22 @@
       start();
     }, { signal });
     toggle.addEventListener('click', togglePlayback, { signal });
+    position.addEventListener('input', () => {
+      scrubbing = true;
+      showTime(position.valueAsNumber, video.duration);
+    }, { signal });
+    position.addEventListener('change', () => {
+      scrubbing = false;
+      if (!position.disabled) {
+        // Leave a frame at the end so seeking while paused cannot finish the intro.
+        video.currentTime = Math.min(position.valueAsNumber, Math.max(0, video.duration - 0.1));
+      }
+      updatePosition();
+    }, { signal });
+    position.addEventListener('pointercancel', () => {
+      scrubbing = false;
+      updatePosition();
+    }, { signal });
     captions.addEventListener('click', () => {
       captionPreference = track.mode !== 'showing';
       setCaptions(captionPreference);
@@ -171,6 +196,7 @@
     video.addEventListener('ended', finish, { signal });
     video.addEventListener('error', finish, { signal });
     video.addEventListener('loadedmetadata', updatePosition, { signal });
+    video.addEventListener('durationchange', updatePosition, { signal });
     video.addEventListener('timeupdate', updatePosition, { signal });
     video.addEventListener('waiting', armTimeout, { signal });
     video.addEventListener('playing', () => {
@@ -185,13 +211,12 @@
 
     toggle.hidden = true;
     dialog.focus({ preventScroll: true });
-    progress.value = 0;
-    time.textContent = '0:00';
     const openingVolume = Math.max(0, Math.min(1, Number(volume)));
     video.volume = openingVolume;
     video.muted = openingVolume === 0;
     setCaptions(captionPreference ?? video.muted);
     if (!video.hasAttribute('src') || video.error) video.src = openingSource;
+    updatePosition();
     start();
     prepareOpeningVoices();
     return true;
