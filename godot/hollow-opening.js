@@ -462,7 +462,7 @@
       if (document.hidden) pausePlayback();
       else start();
     }
-    if (!replay) prepareOpeningVoices();
+    if (!replay && source === fullSource) prepareOpeningVoices();
     return true;
   };
 })();
