@@ -384,8 +384,8 @@
       else skip.textContent = reading ? 'Enter house' : 'Skip intro';
     };
 
-    const closeTranscript = () => {
-      readingPlace = getReadingPlace();
+    const closeTranscript = (place = getReadingPlace()) => {
+      readingPlace = place;
       placeBeforeFind = null;
       clearCurrentLetterLine();
       reading = false;
@@ -468,7 +468,7 @@
     replayLine.addEventListener('click', () => {
       const line = transcript.querySelector('p[aria-current]');
       if (!reading || replayLine.hidden || !line) return;
-      closeTranscript();
+      closeTranscript(placeBeforeFind ?? undefined);
       requestSeek(Number(line.dataset.start));
       start();
     }, { signal });
