@@ -173,6 +173,7 @@
     let loadFailed = false;
     let source = preferSmallerOpening() ? smallerSource : fullSource;
     let reading = false;
+    let letterScrollTop = 0;
     let videoRequested = false;
     let playRequest;
     let seekInFlight = false;
@@ -256,13 +257,13 @@
       if (loadFailed) return;
       retryPosition ??= pendingSeek ?? video.currentTime;
       loadFailed = true;
-      reading = false;
       playRequest = null;
       seekInFlight = false;
       pendingSeek = null;
       video.pause();
       updatePosition();
-      offerPlay(true);
+      if (reading) updateReadButton();
+      else offerPlay(true);
     };
 
     const armTimeout = () => {
@@ -337,6 +338,7 @@
     };
 
     const closeTranscript = () => {
+      letterScrollTop = prompt.scrollTop;
       reading = false;
       transcript.open = false;
       transcript.hidden = true;
@@ -361,10 +363,11 @@
       transcript.hidden = false;
       transcript.open = true;
       prompt.hidden = false;
-      prompt.scrollTop = 0;
       updateReadButton();
       updatePosition();
-      transcript.querySelector('summary').focus({ preventScroll: true });
+      prompt.scrollTop = letterScrollTop;
+      const focusTarget = prompt.scrollTop > 0 ? prompt : transcript.querySelector('summary');
+      focusTarget.focus({ preventScroll: true });
     };
 
     read.addEventListener('click', () => {
