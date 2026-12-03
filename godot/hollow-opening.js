@@ -8,6 +8,7 @@
   const loadMessage = dialog.querySelector('#opening-load-message');
   const buffering = dialog.querySelector('#opening-buffering');
   const bufferSmaller = buffering.querySelector('[data-buffer-smaller]');
+  const pausedSmaller = dialog.querySelector('[data-paused-smaller]');
   const transcript = dialog.querySelector('#opening-transcript');
   const replayLine = transcript.querySelector('[data-replay-line]');
   const replayAgain = dialog.querySelector('[data-replay-again]');
@@ -404,6 +405,7 @@
       toggle.hidden = false;
       toggle.textContent = 'Resume';
       dialog.setAttribute('data-video-paused', '');
+      pausedSmaller.hidden = !videoRequested || source === smallerSource;
       showPausedReplay(completedCue);
     };
 
@@ -547,6 +549,7 @@
     };
     smaller.addEventListener('click', startSmaller, { signal });
     bufferSmaller.addEventListener('click', startSmaller, { signal });
+    pausedSmaller.addEventListener('click', startSmaller, { signal });
     toggle.addEventListener('click', togglePlayback, { signal });
     video.addEventListener('click', () => {
       if (!toggle.hidden && prompt.hidden) togglePlayback();
