@@ -130,6 +130,7 @@ progress::-moz-progress-bar { background: var(--brass); }
 #status-notice {
 	max-height: 58vh;
 	overflow: auto;
+	touch-action: pan-y;
 	overflow-wrap: anywhere;
 	font: 15px/1.45 system-ui, sans-serif;
 }
@@ -147,6 +148,10 @@ progress::-moz-progress-bar { background: var(--brass); }
 }
 .status-retry:hover { background: #493422; }
 .status-retry:focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
+.status-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; }
+.status-actions .status-retry { margin-top: 0; }
+.status-actions a { display: inline-flex; align-items: center; min-height: 44px; color: var(--paper); text-underline-offset: 3px; }
+.status-actions a:focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
 
 #hollow-opening {
 	position: fixed;
@@ -306,6 +311,9 @@ progress::-moz-progress-bar { background: var(--brass); }
 	.opening-position { flex-basis: 100%; }
 	.opening-actions { margin-left: auto; }
 }
+@media (max-width: 520px) and (orientation: landscape) {
+	#status-notice { left: 50%; width: min(320px, calc(100% - 32px)); }
+}
 @media (max-height: 400px) {
 	.opening-position { display: flex; align-items: center; gap: 8px; }
 	.opening-position .status-label { flex: none; margin-bottom: 0; }
@@ -388,7 +396,10 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 			<div id="status-notice" class="field-plate" hidden>
 				<p id="status-error" role="alert"></p>
-				<button id="status-retry" class="status-retry" type="button" aria-describedby="status-error" hidden>Try again</button>
+				<div class="status-actions">
+					<button id="status-retry" class="status-retry" type="button" aria-describedby="status-error" hidden>Try again</button>
+					<a href="../">Play classic Hollow</a>
+				</div>
 			</div>
 		</div>
 
