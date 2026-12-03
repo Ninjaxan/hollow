@@ -188,6 +188,7 @@ progress::-moz-progress-bar { background: var(--brass); }
 	pointer-events: none;
 }
 .opening-prompt:not([hidden]) ~ #opening-caption-line { display: none; }
+#hollow-opening[data-large-letter] #opening-caption-line { font-size: clamp(20px, 2.9vw, 30px); }
 :is(#opening-buffering, #opening-paused) {
 	grid-area: 1 / 1;
 	place-self: start center;
@@ -355,7 +356,8 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				<p id="opening-load-message" role="status" hidden>The opening video couldn’t load.</p>
 				<button type="button" data-play>Play intro</button>
 				<button type="button" data-smaller hidden>Try smaller video</button>
-				<button type="button" data-letter-size aria-pressed="false">Larger text</button>
+				<button type="button" data-letter-size aria-pressed="false" aria-describedby="opening-letter-size-help">Larger text</button>
+				<span id="opening-letter-size-help" hidden>Increases text size for the letter and video captions.</span>
 				<details id="opening-transcript" hidden>
 					<summary>Read Mara’s letter</summary>
 					<div class="opening-letter">
