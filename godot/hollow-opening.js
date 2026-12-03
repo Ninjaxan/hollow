@@ -195,7 +195,7 @@
       toggle.hidden = true;
       play.hidden = false;
       loadMessage.hidden = !retry;
-      transcript.hidden = !retry;
+      transcript.hidden = true;
       updateReadButton();
       play.textContent = retry ? 'Retry intro' : 'Play intro';
       if (retry) play.setAttribute('aria-describedby', loadMessage.id);
@@ -269,8 +269,9 @@
 
     const updateReadButton = () => {
       dialog.toggleAttribute('data-reading', reading);
-      read.hidden = loadFailed;
-      const label = videoRequested ? 'Back to video' : 'Watch video';
+      let label = 'Back to video';
+      if (loadFailed) label = 'Back to retry';
+      else if (!videoRequested) label = 'Watch video';
       read.textContent = reading ? label : 'Letter';
       read.setAttribute('aria-label', reading ? label : 'Read Mara’s letter');
     };
@@ -279,6 +280,10 @@
       reading = false;
       transcript.open = false;
       transcript.hidden = true;
+      if (loadFailed) {
+        offerPlay(true);
+        return;
+      }
       prompt.hidden = true;
       toggle.hidden = false;
       updateReadButton();
