@@ -179,6 +179,7 @@
     let source = preferSmallerOpening() ? smallerSource : fullSource;
     let reading = false;
     let letterScrollTop = null;
+    let letterReadingAnchor = null;
     let videoRequested = false;
     let playRequest;
     let seekInFlight = false;
@@ -354,6 +355,13 @@
 
     const closeTranscript = () => {
       letterScrollTop = prompt.scrollTop;
+      const readerTop = prompt.getBoundingClientRect().top;
+      const paragraph = letterScrollTop > 0 && letterParagraphs.find(line => line.getBoundingClientRect().bottom > readerTop);
+      letterReadingAnchor = null;
+      if (paragraph) {
+        const bounds = paragraph.getBoundingClientRect();
+        letterReadingAnchor = { paragraph, progress: (readerTop - bounds.top) / bounds.height };
+      }
       reading = false;
       transcript.open = false;
       transcript.hidden = true;
@@ -381,7 +389,11 @@
       updateReadButton();
       updatePosition();
       prompt.scrollTop = letterScrollTop ?? 0;
-      if (letterScrollTop === null && videoRequested) {
+      if (letterReadingAnchor) {
+        const { paragraph, progress } = letterReadingAnchor;
+        const bounds = paragraph.getBoundingClientRect();
+        prompt.scrollTop += bounds.top + progress * bounds.height - prompt.getBoundingClientRect().top;
+      } else if (letterScrollTop === null && videoRequested) {
         const elapsed = pendingSeek ?? retryPosition ?? video.currentTime;
         const currentLine = letterParagraphs.reduce((latest, paragraph) =>
           Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null);
