@@ -2,6 +2,7 @@
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
   - "godot/hollow-river-warm-scale-1202.pck"
+  - "godot/hollow-late-approach-visibility-1203.pck"
   - "godot/hollow-middle-bend-range-1203.pck"
   - "godot/hollow-late-towpath-mist-1203.pck"
   - "godot/hollow-towpath-bank-mist-1203.pck"
