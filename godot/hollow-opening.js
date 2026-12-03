@@ -190,6 +190,11 @@
       updatePosition();
     };
 
+    const seekBy = (seconds) => {
+      const target = (pendingSeek ?? video.currentTime) + seconds;
+      requestSeek(Math.max(0, Math.min(video.duration, target)));
+    };
+
     const clearLoading = () => {
       clearTimeout(timeout);
       clearTimeout(loadingTimer);
@@ -370,9 +375,7 @@
     bufferSmaller.addEventListener('click', startSmaller, { signal });
     toggle.addEventListener('click', togglePlayback, { signal });
     position.addEventListener('input', () => requestSeek(position.valueAsNumber), { signal });
-    rewind.addEventListener('click', () => {
-      requestSeek(Math.max(0, (pendingSeek ?? video.currentTime) - 5));
-    }, { signal });
+    rewind.addEventListener('click', () => seekBy(-5), { signal });
     captions.addEventListener('click', () => {
       saveCaptionPreference(track.mode === 'disabled');
       setCaptions(captionPreference);
@@ -410,6 +413,13 @@
       if (event.key === 'Escape') {
         event.preventDefault();
         if (!event.repeat) escapeOpening();
+        return;
+      }
+      const arrow = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+      const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+      if (arrow && !modified && !position.disabled && prompt.hidden && event.target !== position) {
+        event.preventDefault();
+        if (!event.repeat) seekBy(event.key === 'ArrowLeft' ? -5 : 5);
         return;
       }
       if (!toggle.hidden && event.code === 'Space' && (event.target === dialog || event.target === video)) {
