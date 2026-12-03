@@ -268,6 +268,7 @@
     };
 
     const updateReadButton = () => {
+      dialog.toggleAttribute('data-reading', reading);
       read.hidden = loadFailed;
       const label = videoRequested ? 'Back to video' : 'Watch video';
       read.textContent = reading ? label : 'Letter';
