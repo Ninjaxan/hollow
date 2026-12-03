@@ -63,7 +63,7 @@
       // Keep the choice for this page even when storage is blocked.
     }
   };
-  textSizeButtons.forEach(button => button.addEventListener('click', toggleTextSize));
+  letterSize.addEventListener('click', toggleTextSize);
   const applyPlaybackSpeed = () => {
     const rate = slowPlayback ? 0.8 : 1;
     video.defaultPlaybackRate = rate;
@@ -418,6 +418,13 @@
     captions.addEventListener('click', () => {
       saveCaptionPreference(track.mode === 'disabled');
       setCaptions(captionPreference);
+    }, { signal });
+    captionSize.addEventListener('click', () => {
+      toggleTextSize();
+      if (track.mode === 'disabled') {
+        saveCaptionPreference(true);
+        setCaptions(true);
+      }
     }, { signal });
     mute.addEventListener('click', () => {
       const muted = !video.muted;
