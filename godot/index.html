@@ -129,9 +129,25 @@ progress::-webkit-progress-bar { background: #423022; }
 progress::-webkit-progress-value { background: var(--brass); }
 progress::-moz-progress-bar { background: var(--brass); }
 #status-notice {
+	max-height: 58vh;
+	overflow: auto;
 	overflow-wrap: anywhere;
 	font: 15px/1.45 system-ui, sans-serif;
 }
+#status-error { margin: 0; white-space: pre-line; }
+#status-retry {
+	display: block;
+	min-height: 44px;
+	margin-top: 12px;
+	padding: 6px 12px;
+	border: 1px solid var(--brass);
+	background: #35271c;
+	color: inherit;
+	font: 600 14px system-ui, sans-serif;
+	cursor: pointer;
+}
+#status-retry:hover { background: #493422; }
+#status-retry:focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
 
 #hollow-opening {
 	position: fixed;
@@ -316,7 +332,10 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				<div class="status-label"><span id="status-text" role="status">Lighting the lantern…</span><span id="status-percent" aria-hidden="true"></span></div>
 				<progress id="status-progress" aria-label="Loading Hollow"></progress>
 			</div>
-			<div id="status-notice" class="field-plate" role="alert" hidden></div>
+			<div id="status-notice" class="field-plate" hidden>
+				<p id="status-error" role="alert"></p>
+				<button id="status-retry" type="button" aria-describedby="status-error" hidden>Try again</button>
+			</div>
 		</div>
 
 		<script>
@@ -368,8 +387,6 @@ const GODOT_THREADS_ENABLED = false;
 	resizeGameCanvas();
 	window.addEventListener('resize', resizeGameCanvas);
 }());
-const engine = new Engine(GODOT_CONFIG);
-
 (function () {
 	const statusOverlay = document.getElementById('status');
 	const statusCard = document.getElementById('status-card');
@@ -377,6 +394,8 @@ const engine = new Engine(GODOT_CONFIG);
 	const statusProgress = document.getElementById('status-progress');
 	const statusText = document.getElementById('status-text');
 	const statusNotice = document.getElementById('status-notice');
+	const statusError = document.getElementById('status-error');
+	const retry = document.getElementById('status-retry');
 
 	let initializing = true;
 	let statusMode = '';
@@ -396,30 +415,24 @@ const engine = new Engine(GODOT_CONFIG);
 		statusMode = mode;
 	}
 
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
+	function displayFailureNotice(err, unsupported = false) {
 		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
+		statusError.textContent = unsupported ? err : 'Hollow couldn’t finish loading.';
+		retry.hidden = unsupported;
 		setStatusMode('notice');
 		initializing = false;
+		if (!unsupported) retry.focus({ preventScroll: true });
 	}
 
+	retry.addEventListener('click', () => {
+		retry.disabled = true;
+		window.location.reload();
+	});
+	if (typeof Engine !== 'function') {
+		displayFailureNotice('Hollow could not load the Godot engine script.');
+		return;
+	}
+	const engine = new Engine(GODOT_CONFIG);
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
@@ -448,12 +461,11 @@ const engine = new Engine(GODOT_CONFIG);
 				// Reload if there was no error.
 				window.location.reload();
 			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
+				displayFailureNotice(err);
 			});
 		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
+			const missingMsg = 'Hollow needs browser features that aren’t available here.\n';
+			displayFailureNotice(missingMsg + missing.join('\n'), true);
 		}
 	} else {
 		setStatusMode('progress');
