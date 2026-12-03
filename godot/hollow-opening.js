@@ -17,6 +17,7 @@
   const mute = dialog.querySelector('[data-mute]');
   const speed = dialog.querySelector('[data-speed]');
   const rewind = dialog.querySelector('[data-rewind]');
+  const forward = dialog.querySelector('[data-forward]');
   const position = dialog.querySelector('#opening-position-slider');
   const time = dialog.querySelector('[data-time]');
   const track = video.addTextTrack('captions', 'English', 'en');
@@ -185,6 +186,7 @@
       const elapsed = pendingSeek ?? video.currentTime;
       position.disabled = reading || loadFailed || duration <= 0;
       rewind.disabled = position.disabled;
+      forward.disabled = position.disabled;
       const hidePlaybackOptions = !videoRequested || reading || loadFailed;
       mute.hidden = hidePlaybackOptions;
       speed.hidden = hidePlaybackOptions;
@@ -408,6 +410,7 @@
     }, { signal });
     position.addEventListener('input', () => requestSeek(position.valueAsNumber), { signal });
     rewind.addEventListener('click', () => seekBy(-5), { signal });
+    forward.addEventListener('click', () => seekBy(5), { signal });
     captions.addEventListener('click', () => {
       saveCaptionPreference(track.mode === 'disabled');
       setCaptions(captionPreference);

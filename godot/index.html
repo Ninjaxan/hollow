@@ -243,8 +243,8 @@ progress::-moz-progress-bar { background: var(--brass); }
 #hollow-opening button[aria-pressed="true"] { border-color: #836745; background: #35271c; }
 #hollow-opening [data-speed] { min-width: 56px; }
 #hollow-opening [data-mute] { min-width: 82px; }
-#hollow-opening [data-rewind] { padding-inline: 6px; }
-#hollow-opening [data-rewind]:disabled { opacity: .45; background: transparent; cursor: default; }
+#hollow-opening .opening-scrub button { padding-inline: 6px; }
+#hollow-opening .opening-scrub button:disabled { opacity: .45; background: transparent; cursor: default; }
 #hollow-opening [data-skip] { border-color: #604a32; background: #241a13; }
 #hollow-opening [data-skip]:hover { background: #3a291b; }
 .opening-prompt {
@@ -383,6 +383,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 					<div class="opening-scrub">
 						<button type="button" data-rewind aria-label="Rewind five seconds" aria-keyshortcuts="ArrowLeft" title="Rewind five seconds (Left arrow)" disabled>↶ 5s</button>
 						<input type="range" id="opening-position-slider" aria-label="Intro playback position" min="0" max="1" step="1" value="0" disabled>
+						<button type="button" data-forward aria-label="Forward five seconds" aria-keyshortcuts="ArrowRight" title="Forward five seconds (Right arrow)" disabled>↷ 5s</button>
 					</div>
 				</div>
 				<div class="opening-actions">
@@ -415,7 +416,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 		</div>
 
-		<script src="hollow-opening.js?v=opening-paused-status-1203"></script>
+		<script src="hollow-opening.js?v=opening-forward-1203"></script>
 		<script>
 // Android in-app browsers (the wallet, X, Facebook) call themselves "Version/4.0 Chrome/... Safari/...". Godot's
 // loader takes that for Safari 4 and refuses to start. Say Chrome, as the phone's own browser does.
