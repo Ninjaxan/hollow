@@ -10,6 +10,8 @@
   const bufferSmaller = buffering.querySelector('[data-buffer-smaller]');
   const transcript = dialog.querySelector('#opening-transcript');
   const letterSize = dialog.querySelector('[data-letter-size]');
+  const captionSize = dialog.querySelector('[data-caption-size]');
+  const textSizeButtons = [letterSize, captionSize];
   const read = dialog.querySelector('[data-read]');
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
@@ -39,7 +41,7 @@
   const letterSizeKey = 'hollow-opening-large-letter';
   const setLetterSize = (large) => {
     dialog.toggleAttribute('data-large-letter', large);
-    letterSize.setAttribute('aria-pressed', String(large));
+    textSizeButtons.forEach(button => button.setAttribute('aria-pressed', String(large)));
   };
   let captionPreference = null;
   let slowPlayback = false;
@@ -51,7 +53,7 @@
   } catch {
     // Opening controls work even when the browser blocks storage.
   }
-  letterSize.addEventListener('click', () => {
+  const toggleTextSize = () => {
     const large = !dialog.hasAttribute('data-large-letter');
     setLetterSize(large);
     try {
@@ -60,7 +62,8 @@
     } catch {
       // Keep the choice for this page even when storage is blocked.
     }
-  });
+  };
+  textSizeButtons.forEach(button => button.addEventListener('click', toggleTextSize));
   const applyPlaybackSpeed = () => {
     const rate = slowPlayback ? 0.8 : 1;
     video.defaultPlaybackRate = rate;
@@ -190,6 +193,7 @@
       const hidePlaybackOptions = !videoRequested || reading || loadFailed;
       mute.hidden = hidePlaybackOptions;
       speed.hidden = hidePlaybackOptions;
+      captionSize.hidden = hidePlaybackOptions;
       position.max = String(duration || 1);
       position.value = String(elapsed);
       showTime(elapsed, duration);
