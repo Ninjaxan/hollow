@@ -8,7 +8,7 @@
   const loadMessage = dialog.querySelector('#opening-load-message');
   const buffering = dialog.querySelector('#opening-buffering');
   const bufferSmaller = buffering.querySelector('[data-buffer-smaller]');
-  const pausedSmaller = dialog.querySelector('[data-paused-smaller]');
+  const pausedQuality = dialog.querySelector('[data-paused-quality]');
   const transcript = dialog.querySelector('#opening-transcript');
   const replayLine = transcript.querySelector('[data-replay-line]');
   const replayAgain = dialog.querySelector('[data-replay-again]');
@@ -66,8 +66,11 @@
   const canvas = document.querySelector('#canvas');
   const smallerSource = 'hollow-opening-data-saver-1203.mp4';
   const fullSource = 'hollow-opening-story-web-1202.mp4';
+  const qualityKey = 'hollow-opening-video-quality';
+  let preferredQuality = null;
   const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const preferSmallerOpening = () => {
+    if (preferredQuality !== null) return preferredQuality === 'small';
     const connection = navigator.connection;
     return connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
   };
@@ -85,6 +88,8 @@
     if (stored === 'on' || stored === 'off') captionPreference = stored === 'on';
     slowPlayback = localStorage.getItem(speedKey) === '0.8';
     setLetterSize(localStorage.getItem(letterSizeKey) === 'on');
+    const quality = localStorage.getItem(qualityKey);
+    if (quality === 'small' || quality === 'full') preferredQuality = quality;
   } catch {
     // Opening controls work even when the browser blocks storage.
   }
@@ -405,7 +410,9 @@
       toggle.hidden = false;
       toggle.textContent = 'Resume';
       dialog.setAttribute('data-video-paused', '');
-      pausedSmaller.hidden = !videoRequested || source === smallerSource;
+      pausedQuality.hidden = !videoRequested;
+      pausedQuality.textContent = source === smallerSource ? 'Full quality' : 'Smaller video';
+      pausedQuality.title = source === smallerSource ? 'Resume with full-quality video' : 'Resume with a smaller video';
       showPausedReplay(completedCue);
     };
 
@@ -542,14 +549,23 @@
       dialog.focus({ preventScroll: true });
       start();
     }, { signal });
-    const startSmaller = () => {
-      source = smallerSource;
+    const switchVideoSource = (nextSource) => {
+      source = nextSource;
       dialog.focus({ preventScroll: true });
       start();
     };
+    const startSmaller = () => switchVideoSource(smallerSource);
     smaller.addEventListener('click', startSmaller, { signal });
     bufferSmaller.addEventListener('click', startSmaller, { signal });
-    pausedSmaller.addEventListener('click', startSmaller, { signal });
+    pausedQuality.addEventListener('click', () => {
+      preferredQuality = source === smallerSource ? 'full' : 'small';
+      try {
+        localStorage.setItem(qualityKey, preferredQuality);
+      } catch {
+        // Keep the choice for this page even when storage is blocked.
+      }
+      switchVideoSource(preferredQuality === 'small' ? smallerSource : fullSource);
+    }, { signal });
     toggle.addEventListener('click', togglePlayback, { signal });
     video.addEventListener('click', () => {
       if (!toggle.hidden && prompt.hidden) togglePlayback();
