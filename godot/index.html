@@ -188,7 +188,7 @@ progress::-moz-progress-bar { background: var(--brass); }
 	pointer-events: none;
 }
 .opening-prompt:not([hidden]) ~ #opening-caption-line { display: none; }
-#opening-buffering {
+:is(#opening-buffering, #opening-paused) {
 	grid-area: 1 / 1;
 	place-self: start center;
 	display: flex;
@@ -202,6 +202,8 @@ progress::-moz-progress-bar { background: var(--brass); }
 	pointer-events: none;
 }
 #opening-buffering button { pointer-events: auto; }
+#opening-paused { display: none; }
+#hollow-opening[data-video-paused]:not([data-reading]) #opening-paused { display: block; }
 .opening-controls {
 	box-sizing: border-box;
 	width: min(1120px, calc(100% - max(32px, env(safe-area-inset-left) + env(safe-area-inset-right) + 24px)));
@@ -374,6 +376,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				<span role="status">Loading video…</span>
 				<button type="button" data-buffer-smaller hidden>Try smaller video</button>
 			</div>
+			<div id="opening-paused" role="status">Paused</div>
 			<div class="opening-controls">
 				<div class="opening-position">
 					<div class="status-label"><span class="opening-title">Mara’s letter</span><span data-time aria-hidden="true">0:00</span></div>
@@ -412,7 +415,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 		</div>
 
-		<script src="hollow-opening.js?v=opening-video-tap-1203"></script>
+		<script src="hollow-opening.js?v=opening-paused-status-1203"></script>
 		<script>
 // Android in-app browsers (the wallet, X, Facebook) call themselves "Version/4.0 Chrome/... Safari/...". Godot's
 // loader takes that for Safari 4 and refuses to start. Say Chrome, as the phone's own browser does.

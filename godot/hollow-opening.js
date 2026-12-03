@@ -224,6 +224,7 @@
       if (signal.aborted) return;
       events.abort();
       clearLoading();
+      dialog.removeAttribute('data-video-paused');
       showing = false;
       video.pause();
       video.removeAttribute('src');
@@ -240,6 +241,7 @@
 
     const offerPlay = (retry = false) => {
       clearLoading();
+      dialog.removeAttribute('data-video-paused');
       toggle.hidden = true;
       play.hidden = false;
       smaller.hidden = !retry || source === smallerSource;
@@ -301,6 +303,7 @@
       }
       updatePosition();
       pausedForResume = false;
+      dialog.removeAttribute('data-video-paused');
       updateReadButton();
       prompt.hidden = true;
       armTimeout();
@@ -321,6 +324,7 @@
       prompt.hidden = true;
       toggle.hidden = false;
       toggle.textContent = 'Resume';
+      dialog.setAttribute('data-video-paused', '');
     };
 
     const togglePlayback = () => {
