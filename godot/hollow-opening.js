@@ -128,6 +128,7 @@
     let playRequest;
     let seekInFlight = false;
     let pendingSeek = null;
+    let retryPosition = null;
 
     const updatePosition = () => {
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
@@ -188,6 +189,7 @@
 
     const offerRetry = () => {
       if (loadFailed) return;
+      retryPosition ??= pendingSeek ?? video.currentTime;
       loadFailed = true;
       reading = false;
       playRequest = null;
@@ -332,9 +334,17 @@
     video.addEventListener('error', () => {
       if (videoRequested) offerRetry();
     }, { signal });
-    video.addEventListener('loadedmetadata', updatePosition, { signal });
+    video.addEventListener('loadedmetadata', () => {
+      if (!loadFailed && retryPosition !== null && Number.isFinite(video.duration)) {
+        seekTo(retryPosition);
+        if (!seekInFlight) retryPosition = null;
+      }
+      updatePosition();
+    }, { signal });
     video.addEventListener('durationchange', updatePosition, { signal });
     video.addEventListener('seeked', () => {
+      if (loadFailed) return;
+      retryPosition = null;
       seekInFlight = false;
       const target = pendingSeek;
       pendingSeek = null;
