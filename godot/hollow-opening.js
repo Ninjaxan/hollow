@@ -25,9 +25,11 @@
   }
   const canvas = document.querySelector('#canvas');
   const smallerSource = 'hollow-opening-data-saver-1203.mp4';
-  const openingSource = navigator.connection?.saveData
-    ? smallerSource
-    : 'hollow-opening-story-web-1202.mp4';
+  const fullSource = 'hollow-opening-story-web-1202.mp4';
+  const preferSmallerOpening = () => {
+    const connection = navigator.connection;
+    return connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+  };
   const captionsKey = 'hollow-opening-captions';
   const speedKey = 'hollow-opening-speed';
   let captionPreference = null;
@@ -80,9 +82,9 @@
   };
   let showing = false;
   window.hollowPrepareOpening = () => {
-    if (window.hollowHasContinue !== false || showing || document.hidden || video.hasAttribute('src') || navigator.connection?.saveData) return;
+    if (window.hollowHasContinue !== false || showing || document.hidden || video.hasAttribute('src') || preferSmallerOpening()) return;
     video.preload = 'metadata';
-    video.src = openingSource;
+    video.src = fullSource;
   };
   const houseTransition = document.querySelector('#house-transition');
   let houseTimeout;
@@ -149,7 +151,7 @@
     let loadingTimer;
     let pausedForResume = false;
     let loadFailed = false;
-    let source = openingSource;
+    let source = preferSmallerOpening() ? smallerSource : fullSource;
     let reading = false;
     let videoRequested = false;
     let playRequest;
@@ -251,7 +253,7 @@
       video.poster = 'hollow-opening-poster-1203.webp';
       captions.hidden = false;
       setCaptions(captionPreference ?? video.muted);
-      if (!video.hasAttribute('src') || video.error) video.src = source;
+      if (video.getAttribute('src') !== source || video.error) video.src = source;
     };
 
     const start = () => {
