@@ -199,6 +199,7 @@
       showing = false;
       video.pause();
       video.removeAttribute('src');
+      video.removeAttribute('poster');
       video.load();
       if (!replay) {
         houseTransition.hidden = false;
@@ -247,6 +248,7 @@
     const requestVideo = () => {
       if (videoRequested) return;
       videoRequested = true;
+      video.poster = 'hollow-opening-poster-1203.webp';
       captions.hidden = false;
       setCaptions(captionPreference ?? video.muted);
       if (!video.hasAttribute('src') || video.error) video.src = source;
