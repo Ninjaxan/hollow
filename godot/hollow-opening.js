@@ -347,13 +347,25 @@
         // Keep the choice for this page even when storage is blocked.
       }
     }, { signal });
+    const escapeOpening = () => {
+      if (reading && videoRequested) closeTranscript();
+      else if (replay) finish();
+      else if (!pausedForResume && prompt.hidden && !video.ended) {
+        pausePlayback();
+        toggle.focus({ preventScroll: true });
+      }
+    };
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
-      if (reading && videoRequested) closeTranscript();
-      else finish();
+      escapeOpening();
     }, { signal });
     dialog.addEventListener('keydown', (event) => {
       event.stopPropagation();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (!event.repeat) escapeOpening();
+        return;
+      }
       if (!toggle.hidden && event.code === 'Space' && (event.target === dialog || event.target === video)) {
         event.preventDefault();
         if (!event.repeat) togglePlayback();
