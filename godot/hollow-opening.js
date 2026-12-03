@@ -55,9 +55,12 @@
       prompt.scrollTop += bounds.top + progress * bounds.height - prompt.getBoundingClientRect().top;
     }
   };
+  const cueByParagraph = new Map();
   for (const paragraph of letterParagraphs) {
     const text = paragraph.textContent.split('\n').map(line => line.trim()).join('\n');
-    track.addCue(new VTTCue(Number(paragraph.dataset.start), Number(paragraph.dataset.end), text));
+    const cue = new VTTCue(Number(paragraph.dataset.start), Number(paragraph.dataset.end), text);
+    cueByParagraph.set(paragraph, cue);
+    track.addCue(cue);
   }
   const canvas = document.querySelector('#canvas');
   const smallerSource = 'hollow-opening-data-saver-1203.mp4';
@@ -103,8 +106,9 @@
     speed.textContent = slowPlayback ? '0.8×' : '1×';
     speed.setAttribute('aria-pressed', String(slowPlayback));
   };
+  let completedReplayCue = null;
   const renderCaptions = () => {
-    const cues = track.activeCues;
+    const cues = completedReplayCue && track.mode !== 'disabled' ? [completedReplayCue] : track.activeCues;
     const text = cues ? Array.from(cues, cue => cue.getCueAsHTML().textContent).join('\n') : '';
     captionLine.textContent = text;
     captionLine.hidden = text === '';
@@ -221,6 +225,10 @@
     const clearLineReplay = () => {
       lineReplay = null;
       replayAgain.hidden = true;
+      if (completedReplayCue) {
+        completedReplayCue = null;
+        renderCaptions();
+      }
       if (replayFrame !== null) video.cancelVideoFrameCallback(replayFrame);
       replayFrame = null;
     };
@@ -387,6 +395,8 @@
         pausePlayback();
         lineReplay = completed;
         replayAgain.hidden = false;
+        completedReplayCue = completed;
+        renderCaptions();
       }
     };
     const checkReplayFrame = () => {
@@ -503,10 +513,10 @@
       line.focus({ preventScroll: true });
     }, { signal });
     replayLine.addEventListener('click', () => {
-      const line = transcript.querySelector('p[aria-current]');
-      if (!reading || replayLine.hidden || !line) return;
+      const cue = cueByParagraph.get(transcript.querySelector('p[aria-current]'));
+      if (!reading || replayLine.hidden || !cue) return;
       closeTranscript(placeBeforeFind ?? undefined);
-      playLine({ startTime: Number(line.dataset.start), endTime: Number(line.dataset.end) });
+      playLine(cue);
     }, { signal });
     replayAgain.addEventListener('click', () => {
       if (replayAgain.hidden || !lineReplay) return;
