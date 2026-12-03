@@ -312,7 +312,7 @@ progress::-moz-progress-bar { background: var(--brass); }
 	.opening-actions { margin-left: auto; }
 }
 @media (max-width: 520px) and (orientation: landscape) {
-	#status-notice { left: 50%; width: min(320px, calc(100% - 32px)); }
+	#status-card, #status-notice { left: 50%; width: min(320px, calc(100% - 32px)); }
 }
 @media (max-height: 400px) {
 	.opening-position { display: flex; align-items: center; gap: 8px; }
@@ -391,7 +391,10 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			<div id="status-card" class="field-plate">
 				<div class="status-label"><span id="status-text" role="status">Loading Hollow…</span><span id="status-percent" aria-hidden="true"></span></div>
 				<progress id="status-progress" aria-label="Loading Hollow"></progress>
-				<button id="status-stall-retry" class="status-retry" type="button" aria-describedby="status-text" hidden>Try again</button>
+				<div id="status-stall-actions" class="status-actions" hidden>
+					<button id="status-stall-retry" class="status-retry" type="button" aria-describedby="status-text">Try again</button>
+					<a href="../">Play classic Hollow</a>
+				</div>
 				<noscript>Enable JavaScript to play Hollow.</noscript>
 			</div>
 			<div id="status-notice" class="field-plate" hidden>
@@ -462,6 +465,7 @@ const GODOT_THREADS_ENABLED = false;
 	const statusError = document.getElementById('status-error');
 	const retry = document.getElementById('status-retry');
 	const stallRetry = document.getElementById('status-stall-retry');
+	const stallActions = document.getElementById('status-stall-actions');
 
 	let initializing = true;
 	let statusMode = 'progress';
@@ -471,10 +475,9 @@ const GODOT_THREADS_ENABLED = false;
 
 	function watchForStall() {
 		clearTimeout(stallTimer);
-		stallRetry.hidden = true;
 		stallTimer = setTimeout(() => {
 			statusText.textContent = preparingTitle ? 'The title screen is taking longer…' : 'Still loading Hollow…';
-			stallRetry.hidden = false;
+			stallActions.hidden = false;
 		}, 20000);
 	}
 
@@ -568,9 +571,8 @@ const GODOT_THREADS_ENABLED = false;
 					loadedBytes = Math.max(current, loadedBytes);
 					preparingTitle = complete;
 					watchForStall();
+					statusText.textContent = complete ? 'Preparing the title screen…' : 'Loading Hollow…';
 				}
-				const label = complete ? 'Preparing the title screen…' : 'Loading Hollow…';
-				if (stallRetry.hidden && statusText.textContent !== label) statusText.textContent = label;
 				if (current > 0 && total > 0 && !complete) {
 					statusProgress.max = total;
 					statusProgress.value = current;
