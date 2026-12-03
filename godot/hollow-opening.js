@@ -415,10 +415,11 @@
     position.addEventListener('input', () => requestSeek(position.valueAsNumber), { signal });
     rewind.addEventListener('click', () => seekBy(-5), { signal });
     forward.addEventListener('click', () => seekBy(5), { signal });
-    captions.addEventListener('click', () => {
+    const toggleCaptions = () => {
       saveCaptionPreference(track.mode === 'disabled');
       setCaptions(captionPreference);
-    }, { signal });
+    };
+    captions.addEventListener('click', toggleCaptions, { signal });
     captionSize.addEventListener('click', () => {
       toggleTextSize();
       if (track.mode === 'disabled') {
@@ -464,6 +465,12 @@
       if (event.code === 'KeyL' && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
         event.preventDefault();
         if (!event.repeat) toggleLetter();
+        return;
+      }
+      if (event.code === 'KeyC' && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+          !captions.hidden && prompt.hidden) {
+        event.preventDefault();
+        if (!event.repeat) toggleCaptions();
         return;
       }
       const arrow = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
