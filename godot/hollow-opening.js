@@ -214,6 +214,14 @@
     let seekInFlight = false;
     let pendingSeek = null;
     let retryPosition = null;
+    let replayEnd = null;
+    let replayFrame = null;
+
+    const clearLineReplay = () => {
+      replayEnd = null;
+      if (replayFrame !== null) video.cancelVideoFrameCallback(replayFrame);
+      replayFrame = null;
+    };
 
     const updatePosition = () => {
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
@@ -240,6 +248,7 @@
 
     const requestSeek = (seconds) => {
       if (position.disabled) return;
+      clearLineReplay();
       if (seekInFlight || video.seeking) pendingSeek = seconds;
       else seekTo(seconds);
       updatePosition();
@@ -261,6 +270,7 @@
       if (signal.aborted) return;
       events.abort();
       clearLoading();
+      clearLineReplay();
       clearCurrentLetterLine();
       dialog.removeAttribute('data-video-paused');
       showing = false;
@@ -279,6 +289,7 @@
 
     const offerPlay = (retry = false) => {
       clearLoading();
+      clearLineReplay();
       dialog.removeAttribute('data-video-paused');
       toggle.hidden = true;
       play.hidden = false;
@@ -359,11 +370,23 @@
       pausedForResume = true;
       playRequest = null;
       clearLoading();
+      clearLineReplay();
       video.pause();
       prompt.hidden = true;
       toggle.hidden = false;
       toggle.textContent = 'Resume';
       dialog.setAttribute('data-video-paused', '');
+    };
+
+    const checkReplayEnd = () => {
+      if (replayEnd !== null && !video.paused && !video.seeking && !seekInFlight && video.currentTime >= replayEnd) {
+        pausePlayback();
+      }
+    };
+    const checkReplayFrame = () => {
+      replayFrame = null;
+      checkReplayEnd();
+      if (replayEnd !== null) replayFrame = video.requestVideoFrameCallback(checkReplayFrame);
     };
 
     const togglePlayback = () => {
@@ -470,7 +493,11 @@
       if (!reading || replayLine.hidden || !line) return;
       closeTranscript(placeBeforeFind ?? undefined);
       requestSeek(Number(line.dataset.start));
+      replayEnd = Number(line.dataset.end);
       start();
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        replayFrame = video.requestVideoFrameCallback(checkReplayFrame);
+      }
     }, { signal });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !pausedForResume && prompt.hidden && !video.ended) pausePlayback();
@@ -586,6 +613,9 @@
       updatePosition();
     }, { signal });
     video.addEventListener('timeupdate', updatePosition, { signal });
+    if (typeof video.requestVideoFrameCallback !== 'function') {
+      video.addEventListener('timeupdate', checkReplayEnd, { signal });
+    }
     video.addEventListener('waiting', armTimeout, { signal });
     video.addEventListener('playing', () => {
       if (pausedForResume || loadFailed) return;
