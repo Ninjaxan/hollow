@@ -399,6 +399,9 @@
     smaller.addEventListener('click', startSmaller, { signal });
     bufferSmaller.addEventListener('click', startSmaller, { signal });
     toggle.addEventListener('click', togglePlayback, { signal });
+    video.addEventListener('click', () => {
+      if (!toggle.hidden && prompt.hidden) togglePlayback();
+    }, { signal });
     position.addEventListener('input', () => requestSeek(position.valueAsNumber), { signal });
     rewind.addEventListener('click', () => seekBy(-5), { signal });
     captions.addEventListener('click', () => {
