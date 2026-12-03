@@ -24,7 +24,8 @@
   const time = dialog.querySelector('[data-time]');
   const track = video.addTextTrack('captions', 'English', 'en');
   track.mode = 'disabled';
-  for (const paragraph of transcript.querySelectorAll('[data-start]')) {
+  const letterParagraphs = Array.from(transcript.querySelectorAll('[data-start]'));
+  for (const paragraph of letterParagraphs) {
     const text = paragraph.textContent.split('\n').map(line => line.trim()).join('\n');
     track.addCue(new VTTCue(Number(paragraph.dataset.start), Number(paragraph.dataset.end), text));
   }
@@ -177,7 +178,7 @@
     let loadFailed = false;
     let source = preferSmallerOpening() ? smallerSource : fullSource;
     let reading = false;
-    let letterScrollTop = 0;
+    let letterScrollTop = null;
     let videoRequested = false;
     let playRequest;
     let seekInFlight = false;
@@ -379,7 +380,15 @@
       prompt.hidden = false;
       updateReadButton();
       updatePosition();
-      prompt.scrollTop = letterScrollTop;
+      prompt.scrollTop = letterScrollTop ?? 0;
+      if (letterScrollTop === null && videoRequested) {
+        const elapsed = pendingSeek ?? retryPosition ?? video.currentTime;
+        const currentLine = letterParagraphs.reduce((latest, paragraph) =>
+          Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null);
+        if (currentLine && currentLine !== letterParagraphs[0]) {
+          prompt.scrollTop += currentLine.getBoundingClientRect().top - prompt.getBoundingClientRect().top - 12;
+        }
+      }
       const focusTarget = prompt.scrollTop > 0 ? prompt : transcript.querySelector('summary');
       focusTarget.focus({ preventScroll: true });
     };
