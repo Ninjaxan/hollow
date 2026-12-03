@@ -23,7 +23,9 @@
     track.addCue(new VTTCue(Number(paragraph.dataset.start), Number(paragraph.dataset.end), text));
   }
   const canvas = document.querySelector('#canvas');
-  const openingSource = 'hollow-opening-story-web-1202.mp4';
+  const openingSource = navigator.connection?.saveData
+    ? 'hollow-opening-data-saver-1203.mp4'
+    : 'hollow-opening-story-web-1202.mp4';
   const captionsKey = 'hollow-opening-captions';
   const speedKey = 'hollow-opening-speed';
   let captionPreference = null;
