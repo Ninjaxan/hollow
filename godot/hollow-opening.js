@@ -25,6 +25,7 @@
   const track = video.addTextTrack('captions', 'English', 'en');
   track.mode = 'disabled';
   const letterParagraphs = Array.from(transcript.querySelectorAll('[data-start]'));
+  const clearCurrentLetterLine = () => transcript.querySelector('p[aria-current]')?.removeAttribute('aria-current');
   for (const paragraph of letterParagraphs) {
     const text = paragraph.textContent.split('\n').map(line => line.trim()).join('\n');
     track.addCue(new VTTCue(Number(paragraph.dataset.start), Number(paragraph.dataset.end), text));
@@ -232,6 +233,7 @@
       if (signal.aborted) return;
       events.abort();
       clearLoading();
+      clearCurrentLetterLine();
       dialog.removeAttribute('data-video-paused');
       showing = false;
       video.pause();
@@ -355,6 +357,7 @@
 
     const closeTranscript = () => {
       letterScrollTop = prompt.scrollTop;
+      clearCurrentLetterLine();
       const readerTop = prompt.getBoundingClientRect().top;
       const paragraph = letterScrollTop > 0 && letterParagraphs.find(line => line.getBoundingClientRect().bottom > readerTop);
       letterReadingAnchor = null;
@@ -397,6 +400,7 @@
         const elapsed = pendingSeek ?? retryPosition ?? video.currentTime;
         const currentLine = letterParagraphs.reduce((latest, paragraph) =>
           Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null);
+        currentLine?.setAttribute('aria-current', 'true');
         if (currentLine && currentLine !== letterParagraphs[0]) {
           prompt.scrollTop += currentLine.getBoundingClientRect().top - prompt.getBoundingClientRect().top - 12;
         }
