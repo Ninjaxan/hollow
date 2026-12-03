@@ -592,15 +592,23 @@
         if (!event.repeat) escapeOpening();
         return;
       }
-      if (event.code === 'KeyL' && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      const altShortcut = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+      if (event.code === 'KeyL' && altShortcut) {
         event.preventDefault();
         if (!event.repeat) toggleLetter();
         return;
       }
-      if (event.code === 'KeyC' && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
-          !captions.hidden && prompt.hidden) {
+      if (event.code === 'KeyC' && altShortcut && !captions.hidden && prompt.hidden) {
         event.preventDefault();
         if (!event.repeat) toggleCaptions();
+        return;
+      }
+      if (event.code === 'KeyR' && altShortcut) {
+        const replayButton = reading ? replayLine : replayAgain;
+        if (!replayButton.hidden) {
+          event.preventDefault();
+          if (!event.repeat) replayButton.click();
+        }
         return;
       }
       const arrow = event.key === 'ArrowLeft' || event.key === 'ArrowRight';

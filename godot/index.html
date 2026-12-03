@@ -382,7 +382,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 						<p data-start="25.35" data-end="27.05"><strong>PAPA'S VOICE, FROM THE RIGHT:</strong> I'm down here.</p>
 						<p data-start="27.82" data-end="33.6">Follow my birds. Keep your lantern lit.
 							Before the house learns your voice, too.</p>
-						<button type="button" data-replay-line hidden>Replay line</button>
+						<button type="button" data-replay-line aria-keyshortcuts="Alt+R" title="Replay line (Alt+R)" hidden>Replay line</button>
 					</div>
 				</details>
 			</div>
@@ -393,7 +393,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 			<div id="opening-paused">
 				<span role="status">Paused</span>
-				<button type="button" data-replay-again hidden>Replay again</button>
+				<button type="button" data-replay-again aria-keyshortcuts="Alt+R" title="Replay again (Alt+R)" hidden>Replay again</button>
 			</div>
 			<div class="opening-controls">
 				<div class="opening-position">
@@ -436,7 +436,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 		</div>
 
-		<script src="hollow-opening.js?v=opening-letter-replay-caption-1203"></script>
+		<script src="hollow-opening.js?v=opening-letter-replay-shortcut-1203"></script>
 		<script>
 // Android in-app browsers (the wallet, X, Facebook) call themselves "Version/4.0 Chrome/... Safari/...". Godot's
 // loader takes that for Safari 4 and refuses to start. Say Chrome, as the phone's own browser does.
