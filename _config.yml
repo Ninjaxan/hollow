@@ -2,6 +2,7 @@
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
   - "godot/hollow-river-warm-scale-1202.pck"
+  - "godot/hollow-ios-dawn-buffer-1203.pck"
   - "godot/hollow-wisp-painted-1203.pck"
   - "godot/hollow-grip-overlay-1203.pck"
   - "godot/hollow-idle-linen-1203.pck"
