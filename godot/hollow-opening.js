@@ -33,9 +33,26 @@
     line?.removeAttribute('tabindex');
     replayLine.hidden = true;
     findLine.hidden = true;
+    findLine.textContent = 'Find line';
+    findLine.setAttribute('aria-label', 'Find spoken line');
   };
   const scrollToLetterLine = (line) => {
     prompt.scrollTop += line.getBoundingClientRect().top - prompt.getBoundingClientRect().top - 12;
+  };
+  const getReadingPlace = () => {
+    const scrollTop = prompt.scrollTop;
+    const readerTop = prompt.getBoundingClientRect().top;
+    const paragraph = scrollTop > 0 && letterParagraphs.find(line => line.getBoundingClientRect().bottom > readerTop);
+    if (!paragraph) return { scrollTop };
+    const bounds = paragraph.getBoundingClientRect();
+    return { scrollTop, paragraph, progress: (readerTop - bounds.top) / bounds.height };
+  };
+  const restoreReadingPlace = ({ scrollTop, paragraph, progress }) => {
+    prompt.scrollTop = scrollTop;
+    if (paragraph) {
+      const bounds = paragraph.getBoundingClientRect();
+      prompt.scrollTop += bounds.top + progress * bounds.height - prompt.getBoundingClientRect().top;
+    }
   };
   for (const paragraph of letterParagraphs) {
     const text = paragraph.textContent.split('\n').map(line => line.trim()).join('\n');
@@ -190,8 +207,8 @@
     let loadFailed = false;
     let source = preferSmallerOpening() ? smallerSource : fullSource;
     let reading = false;
-    let letterScrollTop = null;
-    let letterReadingAnchor = null;
+    let readingPlace = null;
+    let placeBeforeFind = null;
     let videoRequested = false;
     let playRequest;
     let seekInFlight = false;
@@ -368,14 +385,8 @@
     };
 
     const closeTranscript = () => {
-      letterScrollTop = prompt.scrollTop;
-      const readerTop = prompt.getBoundingClientRect().top;
-      const paragraph = letterScrollTop > 0 && letterParagraphs.find(line => line.getBoundingClientRect().bottom > readerTop);
-      letterReadingAnchor = null;
-      if (paragraph) {
-        const bounds = paragraph.getBoundingClientRect();
-        letterReadingAnchor = { paragraph, progress: (readerTop - bounds.top) / bounds.height };
-      }
+      readingPlace = getReadingPlace();
+      placeBeforeFind = null;
       clearCurrentLetterLine();
       reading = false;
       transcript.open = false;
@@ -414,13 +425,11 @@
         currentLine.after(replayLine);
         replayLine.hidden = false;
       }
-      prompt.scrollTop = letterScrollTop ?? 0;
-      if (letterReadingAnchor) {
-        const { paragraph, progress } = letterReadingAnchor;
-        const bounds = paragraph.getBoundingClientRect();
-        prompt.scrollTop += bounds.top + progress * bounds.height - prompt.getBoundingClientRect().top;
-      } else if (letterScrollTop === null && currentLine && currentLine !== letterParagraphs[0]) {
-        scrollToLetterLine(currentLine);
+      if (readingPlace) {
+        restoreReadingPlace(readingPlace);
+      } else {
+        prompt.scrollTop = 0;
+        if (currentLine && currentLine !== letterParagraphs[0]) scrollToLetterLine(currentLine);
       }
       const focusTarget = prompt.scrollTop > 0 ? prompt : transcript.querySelector('summary');
       focusTarget.focus({ preventScroll: true });
@@ -436,9 +445,23 @@
     };
     read.addEventListener('click', toggleLetter, { signal });
     findLine.addEventListener('click', () => {
+      if (placeBeforeFind) {
+        restoreReadingPlace(placeBeforeFind);
+        placeBeforeFind = null;
+        findLine.textContent = 'Find line';
+        findLine.setAttribute('aria-label', 'Find spoken line');
+        prompt.focus({ preventScroll: true });
+        return;
+      }
       const line = transcript.querySelector('p[aria-current]');
       if (!line) return;
+      const place = getReadingPlace();
       scrollToLetterLine(line);
+      if (Math.abs(prompt.scrollTop - place.scrollTop) > 1) {
+        placeBeforeFind = place;
+        findLine.textContent = 'My place';
+        findLine.setAttribute('aria-label', 'Return to reading place');
+      }
       line.tabIndex = -1;
       line.focus({ preventScroll: true });
     }, { signal });
