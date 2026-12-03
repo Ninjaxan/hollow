@@ -394,7 +394,6 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 	if (name !== navigator.userAgent) Object.defineProperty(navigator, 'userAgent', { get: () => name });
 }());
 		</script>
-		<script src="hollow-orchard-search.js"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"hollow-orchard-search","mainPack":"hollow-river-warm-low-pixel-1203.pck","experimentalVK":true,"fileSizes":{"hollow-orchard-search.wasm":37695054,"hollow-river-warm-low-pixel-1203.pck":99169468},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
@@ -435,7 +434,7 @@ const GODOT_THREADS_ENABLED = false;
 	resizeGameCanvas();
 	window.addEventListener('resize', resizeGameCanvas);
 }());
-(function () {
+(async function () {
 	const statusOverlay = document.getElementById('status');
 	const statusCard = document.getElementById('status-card');
 	const statusPercent = document.getElementById('status-percent');
@@ -491,8 +490,19 @@ const GODOT_THREADS_ENABLED = false;
 	}
 	retry.addEventListener('click', retryStartup);
 	stallRetry.addEventListener('click', retryStartup);
-	if (typeof Engine !== 'function') {
-		displayFailureNotice('Hollow could not load the Godot engine script.');
+	watchForStall();
+	try {
+		// Start the retry timer before requesting the engine loader.
+		await new Promise((resolve, reject) => {
+			const script = document.createElement('script');
+			script.src = GODOT_CONFIG.executable + '.js';
+			script.onload = resolve;
+			script.onerror = () => reject(new Error('Hollow could not download the Godot engine script.'));
+			document.head.appendChild(script);
+		});
+		if (typeof Engine !== 'function') throw new Error('Hollow could not start the Godot engine script.');
+	} catch (err) {
+		displayFailureNotice(err);
 		return;
 	}
 	const engine = new Engine(GODOT_CONFIG);
