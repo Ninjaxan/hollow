@@ -9,6 +9,7 @@
   const read = dialog.querySelector('[data-read]');
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
+  const mute = dialog.querySelector('[data-mute]');
   const speed = dialog.querySelector('[data-speed]');
   const rewind = dialog.querySelector('[data-rewind]');
   const position = dialog.querySelector('#opening-position-slider');
@@ -38,6 +39,11 @@
   const setCaptions = (enabled) => {
     track.mode = enabled ? 'showing' : 'disabled';
     captions.setAttribute('aria-pressed', String(enabled));
+  };
+  const setMuted = (muted) => {
+    video.muted = muted;
+    mute.textContent = muted ? 'Unmute' : 'Mute';
+    mute.setAttribute('aria-label', muted ? 'Unmute opening video' : 'Mute opening video');
   };
   const saveCaptionPreference = (preference) => {
     captionPreference = preference;
@@ -135,7 +141,9 @@
       const elapsed = pendingSeek ?? video.currentTime;
       position.disabled = reading || loadFailed || duration <= 0;
       rewind.disabled = position.disabled;
-      speed.hidden = !videoRequested || reading || loadFailed;
+      const hidePlaybackOptions = !videoRequested || reading || loadFailed;
+      mute.hidden = hidePlaybackOptions;
+      speed.hidden = hidePlaybackOptions;
       position.max = String(duration || 1);
       position.value = String(elapsed);
       showTime(elapsed, duration);
@@ -308,6 +316,12 @@
       saveCaptionPreference(track.mode !== 'showing');
       setCaptions(captionPreference);
     }, { signal });
+    mute.addEventListener('click', () => {
+      const muted = !video.muted;
+      if (!muted && video.volume === 0) video.volume = 0.5;
+      setMuted(muted);
+      if (captionPreference === null) setCaptions(muted);
+    }, { signal });
     speed.addEventListener('click', () => {
       slowPlayback = !slowPlayback;
       applyPlaybackSpeed();
@@ -372,7 +386,7 @@
     dialog.focus({ preventScroll: true });
     const openingVolume = Math.max(0, Math.min(1, Number(volume)));
     video.volume = openingVolume;
-    video.muted = openingVolume === 0;
+    setMuted(openingVolume === 0);
     applyPlaybackSpeed();
     if (readFirst) {
       track.mode = 'disabled';
