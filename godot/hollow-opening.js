@@ -106,9 +106,9 @@
     speed.textContent = slowPlayback ? '0.8×' : '1×';
     speed.setAttribute('aria-pressed', String(slowPlayback));
   };
-  let completedReplayCue = null;
+  let pausedCaptionCue = null;
   const renderCaptions = () => {
-    const cues = completedReplayCue && track.mode !== 'disabled' ? [completedReplayCue] : track.activeCues;
+    const cues = pausedCaptionCue && track.mode !== 'disabled' ? [pausedCaptionCue] : track.activeCues;
     const text = cues ? Array.from(cues, cue => cue.getCueAsHTML().textContent).join('\n') : '';
     captionLine.textContent = text;
     captionLine.hidden = text === '';
@@ -236,12 +236,14 @@
       replayAgain.textContent = label;
       replayAgain.title = `${label} (Alt+R)`;
       replayAgain.hidden = false;
+      pausedCaptionCue = cue;
+      renderCaptions();
     };
     const clearLineReplay = () => {
       lineReplay = null;
       replayAgain.hidden = true;
-      if (completedReplayCue) {
-        completedReplayCue = null;
+      if (pausedCaptionCue) {
+        pausedCaptionCue = null;
         renderCaptions();
       }
       if (replayFrame !== null) video.cancelVideoFrameCallback(replayFrame);
@@ -407,10 +409,7 @@
 
     const checkReplayEnd = () => {
       if (lineReplay && !video.paused && !video.seeking && !seekInFlight && video.currentTime >= lineReplay.endTime) {
-        const completed = lineReplay;
-        pausePlayback(completed);
-        completedReplayCue = completed;
-        renderCaptions();
+        pausePlayback(lineReplay);
       }
     };
     const checkReplayFrame = () => {
