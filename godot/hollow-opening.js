@@ -9,6 +9,7 @@
   const buffering = dialog.querySelector('#opening-buffering');
   const bufferSmaller = buffering.querySelector('[data-buffer-smaller]');
   const transcript = dialog.querySelector('#opening-transcript');
+  const replayLine = transcript.querySelector('[data-replay-line]');
   const letterSize = dialog.querySelector('[data-letter-size]');
   const captionSize = dialog.querySelector('[data-caption-size]');
   const textSizeButtons = [letterSize, captionSize];
@@ -25,7 +26,10 @@
   const track = video.addTextTrack('captions', 'English', 'en');
   track.mode = 'disabled';
   const letterParagraphs = Array.from(transcript.querySelectorAll('[data-start]'));
-  const clearCurrentLetterLine = () => transcript.querySelector('p[aria-current]')?.removeAttribute('aria-current');
+  const clearCurrentLetterLine = () => {
+    transcript.querySelector('p[aria-current]')?.removeAttribute('aria-current');
+    replayLine.hidden = true;
+  };
   for (const paragraph of letterParagraphs) {
     const text = paragraph.textContent.split('\n').map(line => line.trim()).join('\n');
     track.addCue(new VTTCue(Number(paragraph.dataset.start), Number(paragraph.dataset.end), text));
@@ -269,6 +273,7 @@
       if (loadFailed) return;
       retryPosition ??= pendingSeek ?? video.currentTime;
       loadFailed = true;
+      replayLine.hidden = true;
       playRequest = null;
       seekInFlight = false;
       pendingSeek = null;
@@ -357,7 +362,6 @@
 
     const closeTranscript = () => {
       letterScrollTop = prompt.scrollTop;
-      clearCurrentLetterLine();
       const readerTop = prompt.getBoundingClientRect().top;
       const paragraph = letterScrollTop > 0 && letterParagraphs.find(line => line.getBoundingClientRect().bottom > readerTop);
       letterReadingAnchor = null;
@@ -365,6 +369,7 @@
         const bounds = paragraph.getBoundingClientRect();
         letterReadingAnchor = { paragraph, progress: (readerTop - bounds.top) / bounds.height };
       }
+      clearCurrentLetterLine();
       reading = false;
       transcript.open = false;
       transcript.hidden = true;
@@ -401,6 +406,10 @@
         const currentLine = letterParagraphs.reduce((latest, paragraph) =>
           Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null);
         currentLine?.setAttribute('aria-current', 'true');
+        if (currentLine && !loadFailed && Number.isFinite(video.duration) && video.duration > 0) {
+          currentLine.after(replayLine);
+          replayLine.hidden = false;
+        }
         if (currentLine && currentLine !== letterParagraphs[0]) {
           prompt.scrollTop += currentLine.getBoundingClientRect().top - prompt.getBoundingClientRect().top - 12;
         }
@@ -418,6 +427,13 @@
       }
     };
     read.addEventListener('click', toggleLetter, { signal });
+    replayLine.addEventListener('click', () => {
+      const line = transcript.querySelector('p[aria-current]');
+      if (!reading || replayLine.hidden || !line) return;
+      closeTranscript();
+      requestSeek(Number(line.dataset.start));
+      start();
+    }, { signal });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !pausedForResume && prompt.hidden && !video.ended) pausePlayback();
     }, { signal });

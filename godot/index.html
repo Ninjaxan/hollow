@@ -287,7 +287,8 @@ progress::-moz-progress-bar { background: var(--brass); }
 	font: 17px/1.5 Georgia, serif;
 }
 .opening-letter p { margin: 0 0 12px; }
-.opening-letter p:last-child { margin-bottom: 0; }
+.opening-letter p:last-of-type { margin-bottom: 0; }
+#hollow-opening [data-replay-line] { margin: 0 0 8px; padding-inline: 8px; color: #f0ca8f; }
 .opening-letter p[aria-current="true"] { position: relative; }
 .opening-letter p[aria-current="true"]::before {
 	content: "";
@@ -380,6 +381,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 						<p data-start="25.35" data-end="27.05"><strong>PAPA'S VOICE, FROM THE RIGHT:</strong> I'm down here.</p>
 						<p data-start="27.82" data-end="33.6">Follow my birds. Keep your lantern lit.
 							Before the house learns your voice, too.</p>
+						<button type="button" data-replay-line hidden>Replay line</button>
 					</div>
 				</details>
 			</div>
@@ -429,7 +431,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 		</div>
 
-		<script src="hollow-opening.js?v=opening-letter-line-marker-1203"></script>
+		<script src="hollow-opening.js?v=opening-letter-replay-line-1203"></script>
 		<script>
 // Android in-app browsers (the wallet, X, Facebook) call themselves "Version/4.0 Chrome/... Safari/...". Godot's
 // loader takes that for Safari 4 and refuses to start. Say Chrome, as the phone's own browser does.
