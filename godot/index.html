@@ -448,12 +448,14 @@ const GODOT_THREADS_ENABLED = false;
 	let initializing = true;
 	let statusMode = 'progress';
 	let stallTimer;
+	let loadedBytes = 0;
+	let preparingTitle = false;
 
 	function watchForStall() {
 		clearTimeout(stallTimer);
-		if (!stallRetry.hidden) return;
+		stallRetry.hidden = true;
 		stallTimer = setTimeout(() => {
-			statusText.textContent = 'Still loading Hollow…';
+			statusText.textContent = preparingTitle ? 'The title screen is taking longer…' : 'Still loading Hollow…';
 			stallRetry.hidden = false;
 		}, 20000);
 	}
@@ -533,10 +535,13 @@ const GODOT_THREADS_ENABLED = false;
 			'onProgress': function (current, total) {
 				if (!initializing) return;
 				const complete = total > 0 && current >= total;
-				if (complete) clearTimeout(stallTimer);
-				else watchForStall();
+				if (current > loadedBytes || complete !== preparingTitle) {
+					loadedBytes = Math.max(current, loadedBytes);
+					preparingTitle = complete;
+					watchForStall();
+				}
 				const label = complete ? 'Preparing the title screen…' : 'Loading Hollow…';
-				if (statusText.textContent !== label) statusText.textContent = label;
+				if (stallRetry.hidden && statusText.textContent !== label) statusText.textContent = label;
 				if (current > 0 && total > 0 && !complete) {
 					statusProgress.max = total;
 					statusProgress.value = current;
