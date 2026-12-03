@@ -10,6 +10,7 @@
   const bufferSmaller = buffering.querySelector('[data-buffer-smaller]');
   const transcript = dialog.querySelector('#opening-transcript');
   const replayLine = transcript.querySelector('[data-replay-line]');
+  const replayAgain = dialog.querySelector('[data-replay-again]');
   const letterSize = dialog.querySelector('[data-letter-size]');
   const captionSize = dialog.querySelector('[data-caption-size]');
   const textSizeButtons = [letterSize, captionSize];
@@ -214,11 +215,12 @@
     let seekInFlight = false;
     let pendingSeek = null;
     let retryPosition = null;
-    let replayEnd = null;
+    let lineReplay = null;
     let replayFrame = null;
 
     const clearLineReplay = () => {
-      replayEnd = null;
+      lineReplay = null;
+      replayAgain.hidden = true;
       if (replayFrame !== null) video.cancelVideoFrameCallback(replayFrame);
       replayFrame = null;
     };
@@ -339,6 +341,7 @@
 
     const start = () => {
       clearLoading();
+      if (!replayAgain.hidden) clearLineReplay();
       requestVideo();
       const sourceChanged = video.getAttribute('src') !== source;
       if (loadFailed || sourceChanged) {
@@ -379,14 +382,25 @@
     };
 
     const checkReplayEnd = () => {
-      if (replayEnd !== null && !video.paused && !video.seeking && !seekInFlight && video.currentTime >= replayEnd) {
+      if (lineReplay && !video.paused && !video.seeking && !seekInFlight && video.currentTime >= lineReplay.endTime) {
+        const completed = lineReplay;
         pausePlayback();
+        lineReplay = completed;
+        replayAgain.hidden = false;
       }
     };
     const checkReplayFrame = () => {
       replayFrame = null;
       checkReplayEnd();
-      if (replayEnd !== null) replayFrame = video.requestVideoFrameCallback(checkReplayFrame);
+      if (lineReplay && replayAgain.hidden) replayFrame = video.requestVideoFrameCallback(checkReplayFrame);
+    };
+    const playLine = (range) => {
+      requestSeek(range.startTime);
+      lineReplay = range;
+      start();
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        replayFrame = video.requestVideoFrameCallback(checkReplayFrame);
+      }
     };
 
     const togglePlayback = () => {
@@ -492,12 +506,12 @@
       const line = transcript.querySelector('p[aria-current]');
       if (!reading || replayLine.hidden || !line) return;
       closeTranscript(placeBeforeFind ?? undefined);
-      requestSeek(Number(line.dataset.start));
-      replayEnd = Number(line.dataset.end);
-      start();
-      if (typeof video.requestVideoFrameCallback === 'function') {
-        replayFrame = video.requestVideoFrameCallback(checkReplayFrame);
-      }
+      playLine({ startTime: Number(line.dataset.start), endTime: Number(line.dataset.end) });
+    }, { signal });
+    replayAgain.addEventListener('click', () => {
+      if (replayAgain.hidden || !lineReplay) return;
+      playLine(lineReplay);
+      toggle.focus({ preventScroll: true });
     }, { signal });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !pausedForResume && prompt.hidden && !video.ended) pausePlayback();
