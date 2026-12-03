@@ -668,8 +668,7 @@
     }, { signal });
     video.addEventListener('pause', () => {
       if (pausedForResume || loadFailed || !video.paused || video.ended || video.currentTime === 0) return;
-      if (document.hidden) pausePlayback();
-      else offerPlay();
+      pausePlayback();
     }, { signal });
 
     toggle.hidden = true;
