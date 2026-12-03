@@ -14,6 +14,7 @@
   const captionSize = dialog.querySelector('[data-caption-size]');
   const textSizeButtons = [letterSize, captionSize];
   const read = dialog.querySelector('[data-read]');
+  const findLine = dialog.querySelector('[data-find-line]');
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
   const captionLine = dialog.querySelector('#opening-caption-line');
@@ -27,8 +28,14 @@
   track.mode = 'disabled';
   const letterParagraphs = Array.from(transcript.querySelectorAll('[data-start]'));
   const clearCurrentLetterLine = () => {
-    transcript.querySelector('p[aria-current]')?.removeAttribute('aria-current');
+    const line = transcript.querySelector('p[aria-current]');
+    line?.removeAttribute('aria-current');
+    line?.removeAttribute('tabindex');
     replayLine.hidden = true;
+    findLine.hidden = true;
+  };
+  const scrollToLetterLine = (line) => {
+    prompt.scrollTop += line.getBoundingClientRect().top - prompt.getBoundingClientRect().top - 12;
   };
   for (const paragraph of letterParagraphs) {
     const text = paragraph.textContent.split('\n').map(line => line.trim()).join('\n');
@@ -402,6 +409,7 @@
           Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null)
         : null;
       currentLine?.setAttribute('aria-current', 'true');
+      findLine.hidden = !currentLine;
       if (currentLine && !loadFailed && Number.isFinite(video.duration) && video.duration > 0) {
         currentLine.after(replayLine);
         replayLine.hidden = false;
@@ -412,7 +420,7 @@
         const bounds = paragraph.getBoundingClientRect();
         prompt.scrollTop += bounds.top + progress * bounds.height - prompt.getBoundingClientRect().top;
       } else if (letterScrollTop === null && currentLine && currentLine !== letterParagraphs[0]) {
-        prompt.scrollTop += currentLine.getBoundingClientRect().top - prompt.getBoundingClientRect().top - 12;
+        scrollToLetterLine(currentLine);
       }
       const focusTarget = prompt.scrollTop > 0 ? prompt : transcript.querySelector('summary');
       focusTarget.focus({ preventScroll: true });
@@ -427,6 +435,13 @@
       }
     };
     read.addEventListener('click', toggleLetter, { signal });
+    findLine.addEventListener('click', () => {
+      const line = transcript.querySelector('p[aria-current]');
+      if (!line) return;
+      scrollToLetterLine(line);
+      line.tabIndex = -1;
+      line.focus({ preventScroll: true });
+    }, { signal });
     replayLine.addEventListener('click', () => {
       const line = transcript.querySelector('p[aria-current]');
       if (!reading || replayLine.hidden || !line) return;
