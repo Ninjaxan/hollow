@@ -473,10 +473,26 @@ const GODOT_THREADS_ENABLED = false;
 	let loadedBytes = 0;
 	let preparingTitle = false;
 
+	function updateLoadingMessage(stalled = false) {
+		let message = stalled ? 'Still loading Hollow…' : 'Loading Hollow…';
+		if (preparingTitle) {
+			message = stalled ? 'The title screen is taking longer…' : 'Preparing the title screen…';
+		} else if (!navigator.onLine) {
+			message = 'Connection lost. Waiting to load Hollow…';
+		}
+		if (statusText.textContent !== message) statusText.textContent = message;
+	}
+
+	function updatePendingConnection() {
+		if (!initializing || preparingTitle) return;
+		updateLoadingMessage();
+		if (navigator.onLine) watchForStall();
+	}
+
 	function watchForStall() {
 		clearTimeout(stallTimer);
 		stallTimer = setTimeout(() => {
-			statusText.textContent = preparingTitle ? 'The title screen is taking longer…' : 'Still loading Hollow…';
+			updateLoadingMessage(true);
 			stallActions.hidden = false;
 		}, 20000);
 	}
@@ -528,6 +544,9 @@ const GODOT_THREADS_ENABLED = false;
 	}
 	retry.addEventListener('click', retryStartup);
 	stallRetry.addEventListener('click', retryStartup);
+	window.addEventListener('online', updatePendingConnection);
+	window.addEventListener('offline', updatePendingConnection);
+	updateLoadingMessage();
 	watchForStall();
 	try {
 		// Start the retry timer before requesting the engine loader.
@@ -588,7 +607,7 @@ const GODOT_THREADS_ENABLED = false;
 					loadedBytes = Math.max(current, loadedBytes);
 					preparingTitle = complete;
 					watchForStall();
-					statusText.textContent = complete ? 'Preparing the title screen…' : 'Loading Hollow…';
+					updateLoadingMessage();
 				}
 				if (current > 0 && total > 0 && !complete) {
 					statusProgress.max = total;
