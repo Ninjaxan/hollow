@@ -5,6 +5,7 @@
   const play = dialog.querySelector('[data-play]');
   const prompt = dialog.querySelector('.opening-prompt');
   const loadMessage = dialog.querySelector('#opening-load-message');
+  const buffering = dialog.querySelector('#opening-buffering');
   const transcript = dialog.querySelector('#opening-transcript');
   const read = dialog.querySelector('[data-read]');
   const toggle = dialog.querySelector('[data-toggle]');
@@ -141,6 +142,7 @@
     const events = new AbortController();
     const { signal } = events;
     let timeout;
+    let loadingTimer;
     let pausedForResume = false;
     let loadFailed = false;
     let reading = false;
@@ -178,10 +180,17 @@
       updatePosition();
     };
 
+    const clearLoading = () => {
+      clearTimeout(timeout);
+      clearTimeout(loadingTimer);
+      loadingTimer = undefined;
+      buffering.hidden = true;
+    };
+
     const finish = () => {
       if (signal.aborted) return;
       events.abort();
-      clearTimeout(timeout);
+      clearLoading();
       showing = false;
       video.pause();
       video.removeAttribute('src');
@@ -196,7 +205,7 @@
     };
 
     const offerPlay = (retry = false) => {
-      clearTimeout(timeout);
+      clearLoading();
       toggle.hidden = true;
       play.hidden = false;
       loadMessage.hidden = !retry;
@@ -223,8 +232,10 @@
     };
 
     const armTimeout = () => {
+      if (pausedForResume || !prompt.hidden) return;
       clearTimeout(timeout);
-      if (!pausedForResume && prompt.hidden) timeout = setTimeout(offerRetry, 15000);
+      timeout = setTimeout(offerRetry, 15000);
+      loadingTimer ??= setTimeout(() => { buffering.hidden = false; }, 400);
     };
 
     const requestVideo = () => {
@@ -260,7 +271,7 @@
     const pausePlayback = () => {
       pausedForResume = true;
       playRequest = null;
-      clearTimeout(timeout);
+      clearLoading();
       video.pause();
       prompt.hidden = true;
       toggle.hidden = false;
@@ -401,7 +412,7 @@
     video.addEventListener('waiting', armTimeout, { signal });
     video.addEventListener('playing', () => {
       if (pausedForResume || loadFailed) return;
-      clearTimeout(timeout);
+      clearLoading();
       prompt.hidden = true;
       toggle.hidden = false;
       toggle.textContent = 'Pause';

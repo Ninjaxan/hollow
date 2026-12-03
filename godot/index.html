@@ -183,6 +183,16 @@ progress::-moz-progress-bar { background: var(--brass); }
 	pointer-events: none;
 }
 .opening-prompt:not([hidden]) ~ #opening-caption-line { display: none; }
+#opening-buffering {
+	grid-area: 1 / 1;
+	place-self: start center;
+	margin-top: max(8px, env(safe-area-inset-top));
+	padding: 5px 10px;
+	border: 1px solid var(--rim);
+	background: #16110ff2;
+	font: 600 14px/1.3 system-ui, sans-serif;
+	pointer-events: none;
+}
 .opening-controls {
 	box-sizing: border-box;
 	width: min(1120px, calc(100% - max(32px, env(safe-area-inset-left) + env(safe-area-inset-right) + 24px)));
@@ -341,6 +351,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				</details>
 			</div>
 			<div id="opening-caption-line" hidden></div>
+			<div id="opening-buffering" role="status" hidden>Loading video…</div>
 			<div class="opening-controls">
 				<div class="opening-position">
 					<div class="status-label"><span class="opening-title">Mara’s letter</span><span data-time aria-hidden="true">0:00</span></div>
@@ -372,7 +383,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 		</div>
 
-		<script src="hollow-opening.js?v=inline-captions-1203"></script>
+		<script src="hollow-opening.js?v=opening-buffer-1203"></script>
 		<script>
 // Android in-app browsers (the wallet, X, Facebook) call themselves "Version/4.0 Chrome/... Safari/...". Godot's
 // loader takes that for Safari 4 and refuses to start. Say Chrome, as the phone's own browser does.
