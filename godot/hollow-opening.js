@@ -396,23 +396,23 @@
       prompt.hidden = false;
       updateReadButton();
       updatePosition();
+      const elapsed = pendingSeek ?? retryPosition ?? video.currentTime;
+      const currentLine = videoRequested
+        ? letterParagraphs.reduce((latest, paragraph) =>
+          Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null)
+        : null;
+      currentLine?.setAttribute('aria-current', 'true');
+      if (currentLine && !loadFailed && Number.isFinite(video.duration) && video.duration > 0) {
+        currentLine.after(replayLine);
+        replayLine.hidden = false;
+      }
       prompt.scrollTop = letterScrollTop ?? 0;
       if (letterReadingAnchor) {
         const { paragraph, progress } = letterReadingAnchor;
         const bounds = paragraph.getBoundingClientRect();
         prompt.scrollTop += bounds.top + progress * bounds.height - prompt.getBoundingClientRect().top;
-      } else if (letterScrollTop === null && videoRequested) {
-        const elapsed = pendingSeek ?? retryPosition ?? video.currentTime;
-        const currentLine = letterParagraphs.reduce((latest, paragraph) =>
-          Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null);
-        currentLine?.setAttribute('aria-current', 'true');
-        if (currentLine && !loadFailed && Number.isFinite(video.duration) && video.duration > 0) {
-          currentLine.after(replayLine);
-          replayLine.hidden = false;
-        }
-        if (currentLine && currentLine !== letterParagraphs[0]) {
-          prompt.scrollTop += currentLine.getBoundingClientRect().top - prompt.getBoundingClientRect().top - 12;
-        }
+      } else if (letterScrollTop === null && currentLine && currentLine !== letterParagraphs[0]) {
+        prompt.scrollTop += currentLine.getBoundingClientRect().top - prompt.getBoundingClientRect().top - 12;
       }
       const focusTarget = prompt.scrollTop > 0 ? prompt : transcript.querySelector('summary');
       focusTarget.focus({ preventScroll: true });
