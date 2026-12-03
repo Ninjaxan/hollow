@@ -134,7 +134,7 @@ progress::-moz-progress-bar { background: var(--brass); }
 	font: 15px/1.45 system-ui, sans-serif;
 }
 #status-error { margin: 0; white-space: pre-line; }
-#status-retry {
+.status-retry {
 	display: block;
 	min-height: 44px;
 	margin-top: 12px;
@@ -145,8 +145,8 @@ progress::-moz-progress-bar { background: var(--brass); }
 	font: 600 14px system-ui, sans-serif;
 	cursor: pointer;
 }
-#status-retry:hover { background: #493422; }
-#status-retry:focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
+.status-retry:hover { background: #493422; }
+.status-retry:focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
 
 #hollow-opening {
 	position: fixed;
@@ -375,11 +375,12 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			<div id="status-card" class="field-plate">
 				<div class="status-label"><span id="status-text" role="status">Loading Hollow…</span><span id="status-percent" aria-hidden="true"></span></div>
 				<progress id="status-progress" aria-label="Loading Hollow"></progress>
+				<button id="status-stall-retry" class="status-retry" type="button" aria-describedby="status-text" hidden>Try again</button>
 				<noscript>Enable JavaScript to play Hollow.</noscript>
 			</div>
 			<div id="status-notice" class="field-plate" hidden>
 				<p id="status-error" role="alert"></p>
-				<button id="status-retry" type="button" aria-describedby="status-error" hidden>Try again</button>
+				<button id="status-retry" class="status-retry" type="button" aria-describedby="status-error" hidden>Try again</button>
 			</div>
 		</div>
 
@@ -442,9 +443,20 @@ const GODOT_THREADS_ENABLED = false;
 	const statusNotice = document.getElementById('status-notice');
 	const statusError = document.getElementById('status-error');
 	const retry = document.getElementById('status-retry');
+	const stallRetry = document.getElementById('status-stall-retry');
 
 	let initializing = true;
 	let statusMode = 'progress';
+	let stallTimer;
+
+	function watchForStall() {
+		clearTimeout(stallTimer);
+		if (!stallRetry.hidden) return;
+		stallTimer = setTimeout(() => {
+			statusText.textContent = 'Still loading Hollow…';
+			stallRetry.hidden = false;
+		}, 20000);
+	}
 
 	function setStatusMode(mode) {
 		if (statusMode === mode || !initializing) {
@@ -461,6 +473,7 @@ const GODOT_THREADS_ENABLED = false;
 	}
 
 	function displayFailureNotice(err, unsupported = false) {
+		clearTimeout(stallTimer);
 		console.error(err);
 		statusError.textContent = unsupported ? err : 'Hollow couldn’t finish loading.';
 		retry.hidden = unsupported;
@@ -469,10 +482,12 @@ const GODOT_THREADS_ENABLED = false;
 		if (!unsupported) retry.focus({ preventScroll: true });
 	}
 
-	retry.addEventListener('click', () => {
-		retry.disabled = true;
+	function retryStartup(event) {
+		event.currentTarget.disabled = true;
 		window.location.reload();
-	});
+	}
+	retry.addEventListener('click', retryStartup);
+	stallRetry.addEventListener('click', retryStartup);
 	if (typeof Engine !== 'function') {
 		displayFailureNotice('Hollow could not load the Godot engine script.');
 		return;
@@ -513,9 +528,13 @@ const GODOT_THREADS_ENABLED = false;
 			displayFailureNotice(missingMsg + missing.join('\n'), true);
 		}
 	} else {
+		watchForStall();
 		engine.startGame({
 			'onProgress': function (current, total) {
+				if (!initializing) return;
 				const complete = total > 0 && current >= total;
+				if (complete) clearTimeout(stallTimer);
+				else watchForStall();
 				const label = complete ? 'Preparing the title screen…' : 'Loading Hollow…';
 				if (statusText.textContent !== label) statusText.textContent = label;
 				if (current > 0 && total > 0 && !complete) {
@@ -530,6 +549,7 @@ const GODOT_THREADS_ENABLED = false;
 				}
 			},
 		}).then(() => {
+			clearTimeout(stallTimer);
 			setStatusMode('hidden');
 			requestAnimationFrame(() => window.hollowPrepareOpening?.());
 		}, displayFailureNotice);
