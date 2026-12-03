@@ -7,6 +7,7 @@
   const prompt = dialog.querySelector('.opening-prompt');
   const loadMessage = dialog.querySelector('#opening-load-message');
   const buffering = dialog.querySelector('#opening-buffering');
+  const bufferSmaller = buffering.querySelector('[data-buffer-smaller]');
   const transcript = dialog.querySelector('#opening-transcript');
   const read = dialog.querySelector('[data-read]');
   const toggle = dialog.querySelector('[data-toggle]');
@@ -244,7 +245,10 @@
       if (pausedForResume || !prompt.hidden) return;
       clearTimeout(timeout);
       timeout = setTimeout(offerRetry, 15000);
-      loadingTimer ??= setTimeout(() => { buffering.hidden = false; }, 400);
+      loadingTimer ??= setTimeout(() => {
+        bufferSmaller.hidden = source === smallerSource;
+        buffering.hidden = false;
+      }, 400);
     };
 
     const requestVideo = () => {
@@ -257,12 +261,17 @@
     };
 
     const start = () => {
+      clearLoading();
       requestVideo();
-      if (loadFailed) {
+      const sourceChanged = video.getAttribute('src') !== source;
+      if (loadFailed || sourceChanged) {
+        retryPosition ??= pendingSeek ?? video.currentTime;
+        pendingSeek = null;
+        seekInFlight = false;
         loadFailed = false;
         transcript.open = false;
-        if (video.getAttribute('src') === source) video.load();
-        else video.src = source;
+        if (sourceChanged) video.src = source;
+        else video.load();
         applyPlaybackSpeed();
       }
       updatePosition();
@@ -350,11 +359,13 @@
       dialog.focus({ preventScroll: true });
       start();
     }, { signal });
-    smaller.addEventListener('click', () => {
+    const startSmaller = () => {
       source = smallerSource;
       dialog.focus({ preventScroll: true });
       start();
-    }, { signal });
+    };
+    smaller.addEventListener('click', startSmaller, { signal });
+    bufferSmaller.addEventListener('click', startSmaller, { signal });
     toggle.addEventListener('click', togglePlayback, { signal });
     position.addEventListener('input', () => requestSeek(position.valueAsNumber), { signal });
     rewind.addEventListener('click', () => {
