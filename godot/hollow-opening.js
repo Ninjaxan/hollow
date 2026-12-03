@@ -334,7 +334,11 @@
       if (loadFailed) label = 'Back to retry';
       else if (!videoRequested) label = 'Watch video';
       read.textContent = reading ? label : 'Letter';
-      read.setAttribute('aria-label', reading ? label : 'Read Mara’s letter');
+      const readLabel = reading ? label : 'Read Mara’s letter';
+      read.setAttribute('aria-label', readLabel);
+      read.title = `${readLabel} (Alt+L)`;
+      if (replay) skip.textContent = 'Back to title';
+      else skip.textContent = reading ? 'Enter house' : 'Skip intro';
     };
 
     const closeTranscript = () => {
@@ -370,14 +374,15 @@
       focusTarget.focus({ preventScroll: true });
     };
 
-    read.addEventListener('click', () => {
+    const toggleLetter = () => {
       if (reading) {
         closeTranscript();
         if (!videoRequested) start();
       } else {
         openTranscript();
       }
-    }, { signal });
+    };
+    read.addEventListener('click', toggleLetter, { signal });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !pausedForResume && prompt.hidden && !video.ended) pausePlayback();
     }, { signal });
@@ -435,6 +440,11 @@
         if (!event.repeat) escapeOpening();
         return;
       }
+      if (event.code === 'KeyL' && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        event.preventDefault();
+        if (!event.repeat) toggleLetter();
+        return;
+      }
       const arrow = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
       const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
       if (arrow && !modified && !position.disabled && prompt.hidden && event.target !== position) {
@@ -485,7 +495,6 @@
 
     toggle.hidden = true;
     updateReadButton();
-    skip.textContent = replay ? 'Back to title' : 'Skip intro';
     dialog.focus({ preventScroll: true });
     const openingVolume = Math.max(0, Math.min(1, Number(volume)));
     video.volume = openingVolume;
