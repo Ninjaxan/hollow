@@ -498,8 +498,25 @@ const GODOT_THREADS_ENABLED = false;
 	function displayFailureNotice(err, unsupported = false) {
 		clearTimeout(stallTimer);
 		console.error(err);
-		statusError.textContent = unsupported ? err : 'Hollow couldn’t finish loading.';
 		retry.hidden = unsupported;
+		if (unsupported) {
+			statusError.textContent = err;
+		} else {
+			let sawOffline = false;
+			const updateConnectionMessage = () => {
+				if (!navigator.onLine) {
+					sawOffline = true;
+					statusError.textContent = 'You’re offline. Reconnect, then try again.';
+				} else {
+					statusError.textContent = sawOffline
+						? 'Connection restored. Select Try again to reload Hollow.'
+						: 'Hollow couldn’t finish loading.';
+				}
+			};
+			window.addEventListener('online', updateConnectionMessage);
+			window.addEventListener('offline', updateConnectionMessage);
+			updateConnectionMessage();
+		}
 		setStatusMode('notice');
 		initializing = false;
 		if (!unsupported) retry.focus({ preventScroll: true });
