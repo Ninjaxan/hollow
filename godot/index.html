@@ -87,7 +87,6 @@ body {
 	position: absolute;
 	inset: 0;
 	background: #090a11 url("hollow-loading.webp?v=3") center 12% / cover no-repeat;
-	visibility: hidden;
 }
 #status-wordmark {
 	position: absolute;
@@ -262,6 +261,7 @@ progress::-moz-progress-bar { background: var(--brass); }
 	.opening-actions { margin-left: auto; }
 }
 		</style>
+		<noscript><style>#status-card .status-label, #status-progress { display: none; }</style></noscript>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="hollow-orchard-search.icon.png" />
 <link rel="apple-touch-icon" href="hollow-orchard-search.apple-touch-icon.png"/>
 
@@ -318,19 +318,12 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				</div>
 			</div>
 		</dialog>
-		<script src="hollow-opening.js?v=opening-rewind-1202"></script>
-
-
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
 		<div id="status">
 			<img id="status-wordmark" src="hollow-wordmark-splinter.webp" alt="Hollow">
-			<div id="status-card" class="field-plate" hidden>
-				<div class="status-label"><span id="status-text" role="status">Lighting the lantern…</span><span id="status-percent" aria-hidden="true"></span></div>
+			<div id="status-card" class="field-plate">
+				<div class="status-label"><span id="status-text" role="status">Loading Hollow…</span><span id="status-percent" aria-hidden="true"></span></div>
 				<progress id="status-progress" aria-label="Loading Hollow"></progress>
+				<noscript>Enable JavaScript to play Hollow.</noscript>
 			</div>
 			<div id="status-notice" class="field-plate" hidden>
 				<p id="status-error" role="alert"></p>
@@ -338,6 +331,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 		</div>
 
+		<script src="hollow-opening.js?v=opening-rewind-1202"></script>
 		<script>
 // Android in-app browsers (the wallet, X, Facebook) call themselves "Version/4.0 Chrome/... Safari/...". Godot's
 // loader takes that for Safari 4 and refuses to start. Say Chrome, as the phone's own browser does.
@@ -398,7 +392,7 @@ const GODOT_THREADS_ENABLED = false;
 	const retry = document.getElementById('status-retry');
 
 	let initializing = true;
-	let statusMode = '';
+	let statusMode = 'progress';
 
 	function setStatusMode(mode) {
 		if (statusMode === mode || !initializing) {
@@ -409,7 +403,6 @@ const GODOT_THREADS_ENABLED = false;
 			initializing = false;
 			return;
 		}
-		statusOverlay.style.visibility = 'visible';
 		statusCard.hidden = mode !== 'progress';
 		statusNotice.hidden = mode !== 'notice';
 		statusMode = mode;
@@ -468,16 +461,16 @@ const GODOT_THREADS_ENABLED = false;
 			displayFailureNotice(missingMsg + missing.join('\n'), true);
 		}
 	} else {
-		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
+				const complete = total > 0 && current >= total;
+				const label = complete ? 'Preparing the title screen…' : 'Loading Hollow…';
+				if (statusText.textContent !== label) statusText.textContent = label;
+				if (current > 0 && total > 0 && !complete) {
 					statusProgress.max = total;
+					statusProgress.value = current;
 					// The wasm arrives compressed, so percent is honest where megabytes would not be.
-					const label = current < total ? 'Loading Hollow…' : 'Opening the old house…';
-					if (statusText.textContent !== label) statusText.textContent = label;
-					statusPercent.textContent = Math.min(100, Math.floor(current / total * 100)) + '%';
+					statusPercent.textContent = Math.floor(current / total * 100) + '%';
 				} else {
 					statusPercent.textContent = '';
 					statusProgress.removeAttribute('value');
