@@ -9,6 +9,7 @@
   const buffering = dialog.querySelector('#opening-buffering');
   const bufferSmaller = buffering.querySelector('[data-buffer-smaller]');
   const transcript = dialog.querySelector('#opening-transcript');
+  const letterSize = dialog.querySelector('[data-letter-size]');
   const read = dialog.querySelector('[data-read]');
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
@@ -34,15 +35,31 @@
   };
   const captionsKey = 'hollow-opening-captions';
   const speedKey = 'hollow-opening-speed';
+  const letterSizeKey = 'hollow-opening-large-letter';
+  const setLetterSize = (large) => {
+    dialog.toggleAttribute('data-large-letter', large);
+    letterSize.setAttribute('aria-pressed', String(large));
+  };
   let captionPreference = null;
   let slowPlayback = false;
   try {
     const stored = localStorage.getItem(captionsKey);
     if (stored === 'on' || stored === 'off') captionPreference = stored === 'on';
     slowPlayback = localStorage.getItem(speedKey) === '0.8';
+    setLetterSize(localStorage.getItem(letterSizeKey) === 'on');
   } catch {
-    // Caption and speed controls work even when the browser blocks storage.
+    // Opening controls work even when the browser blocks storage.
   }
+  letterSize.addEventListener('click', () => {
+    const large = !dialog.hasAttribute('data-large-letter');
+    setLetterSize(large);
+    try {
+      if (large) localStorage.setItem(letterSizeKey, 'on');
+      else localStorage.removeItem(letterSizeKey);
+    } catch {
+      // Keep the choice for this page even when storage is blocked.
+    }
+  });
   const applyPlaybackSpeed = () => {
     const rate = slowPlayback ? 0.8 : 1;
     video.defaultPlaybackRate = rate;

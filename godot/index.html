@@ -296,10 +296,15 @@ progress::-moz-progress-bar { background: var(--brass); }
 	touch-action: pan-y;
 }
 #hollow-opening[data-reading] #opening-transcript { margin-top: 0; }
+#hollow-opening [data-letter-size] { display: none; }
+#hollow-opening[data-reading] [data-letter-size] { display: block; margin: 0 0 6px auto; }
 #hollow-opening[data-reading] .opening-letter {
 	padding: 4px 14px 14px;
 	font-size: clamp(17px, 2.1vw, 21px);
 	line-height: 1.55;
+}
+#hollow-opening[data-large-letter] .opening-letter {
+	font-size: clamp(22px, 2.8vw, 28px);
 }
 @media (orientation: portrait) {
 	#status { background: #05070b url("hollow-loading-tall.webp?v=3") top center / cover no-repeat; }
@@ -348,6 +353,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				<p id="opening-load-message" role="status" hidden>The opening video couldn’t load.</p>
 				<button type="button" data-play>Play intro</button>
 				<button type="button" data-smaller hidden>Try smaller video</button>
+				<button type="button" data-letter-size aria-pressed="false">Larger text</button>
 				<details id="opening-transcript" hidden>
 					<summary>Read Mara’s letter</summary>
 					<div class="opening-letter">
@@ -406,7 +412,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 		</div>
 
-		<script src="hollow-opening.js?v=opening-keyboard-seek-1203"></script>
+		<script src="hollow-opening.js?v=opening-letter-size-1203"></script>
 		<script>
 // Android in-app browsers (the wallet, X, Facebook) call themselves "Version/4.0 Chrome/... Safari/...". Godot's
 // loader takes that for Safari 4 and refuses to start. Say Chrome, as the phone's own browser does.
