@@ -27,6 +27,7 @@
   const canvas = document.querySelector('#canvas');
   const smallerSource = 'hollow-opening-data-saver-1203.mp4';
   const fullSource = 'hollow-opening-story-web-1202.mp4';
+  const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const preferSmallerOpening = () => {
     const connection = navigator.connection;
     return connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
@@ -83,7 +84,8 @@
   };
   let showing = false;
   window.hollowPrepareOpening = () => {
-    if (window.hollowHasContinue !== false || showing || document.hidden || video.hasAttribute('src') || preferSmallerOpening()) return;
+    if (window.hollowHasContinue !== false || showing || document.hidden || video.hasAttribute('src') ||
+        preferSmallerOpening() || prefersReducedMotion()) return;
     video.preload = 'metadata';
     video.src = fullSource;
   };
@@ -459,7 +461,7 @@
     video.volume = openingVolume;
     setMuted(openingVolume === 0);
     applyPlaybackSpeed();
-    if (readFirst) {
+    if (readFirst || (!replay && prefersReducedMotion())) {
       setCaptions(false);
       captions.hidden = true;
       if (video.hasAttribute('src')) {
