@@ -25,6 +25,9 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:auto}
 button{font:inherit;font-size:20px;padding:12px 30px;background:#1a0000;color:#ddd;border:1px solid #700;cursor:pointer;letter-spacing:.15em}
 button.sm{font-size:14px;padding:8px 18px;background:#111;border-color:#444}
 button.fr{background:#001a12;border-color:#2a7}
+#ui .campaign-link{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:8px 18px;border:1px solid #9d7c4c;background:#302117;color:#ffedd2;font-size:16px;text-decoration:none}
+#ui .campaign-link:hover{background:#47301e}
+#ui .campaign-link:focus-visible{outline:2px solid #f0ca8f;outline-offset:3px}
 #hud{position:fixed;top:12px;left:16px;font-size:15px;color:#888;pointer-events:none;line-height:1.6;display:none}
 #bat{width:90px;height:6px;border:1px solid #555;display:inline-block;vertical-align:middle;margin-left:6px}
 #batf{height:100%;background:#cc9}
@@ -7489,6 +7492,7 @@ function menu(head,btn){
   const entries=np+nr+save.manorNotes.length+save.girlMemories.length+
     ['manorTube','cellarTrace','papaAnswer','nurseryDrawer','bedroomHiding','stairMemory','girlFarewell','watchMemory','watchBird','lookoutLedger','lookoutShutter','dawnSeen','washYardTin','dawnLanding','blueLetter','blueHome','shutterReunion','blueWindowBird','orchardLight','pumpPlate','pumpLog','pumpBird','nellPostLetter','nellPumpLog','crossingLit','blueFinale'].filter(key=>save[key]).length;
   ui.innerHTML=head+`
+  ${head===TITLE?'<a class="campaign-link" href="./godot/">Play the Godot campaign</a>':''}
   <p class="warn">Loud sounds and sudden flashing images. Headphones make it worse.</p>
   <fieldset class="characterPicker"><legend>Choose a character</legend>
   <div class="characterPreview"><canvas id="characterPreview" width="480" height="300" role="img" tabindex="0"></canvas><button id="characterWalk" type="button" aria-pressed="false">Show walk</button></div>
