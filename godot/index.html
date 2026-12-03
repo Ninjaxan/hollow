@@ -321,21 +321,22 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 };
 		</script>
 		<dialog id="hollow-opening" aria-label="Hollow opening cinematic" autofocus>
-			<video playsinline preload="none" aria-label="Mara’s letter">
-				<track kind="captions" src="hollow-opening-story-voices.vtt" srclang="en" label="English">
-			</video>
+			<video playsinline preload="none" aria-label="Mara’s letter"></video>
 			<div class="opening-prompt" hidden>
 				<p id="opening-load-message" role="status" hidden>The opening video couldn’t load.</p>
 				<button type="button" data-play>Play intro</button>
 				<details id="opening-transcript" hidden>
 					<summary>Read Mara’s letter</summary>
 					<div class="opening-letter">
-						<p>Papa went downstairs before the rain stopped.</p>
-						<p>I left a paper bird on your doorstep. There are more inside.</p>
-						<p>I heard him call from two rooms at once. Both of them sounded like him.</p>
-						<p><strong>PAPA, FROM THE LEFT:</strong> I'm down here.</p>
-						<p><strong>PAPA'S VOICE, FROM THE RIGHT:</strong> I'm down here.</p>
-						<p>Follow my birds. Keep your lantern lit. Before the house learns your voice, too.</p>
+						<p data-start="4.1" data-end="7.55">Papa went downstairs before the rain stopped.</p>
+						<p data-start="9.6" data-end="13.7">I left a paper bird on your doorstep.
+							There are more inside.</p>
+						<p data-start="17.35" data-end="22.4">I heard him call from two rooms at once.
+							Both of them sounded like him.</p>
+						<p data-start="23.82" data-end="25.3"><strong>PAPA, FROM THE LEFT:</strong> I'm down here.</p>
+						<p data-start="25.35" data-end="27.05"><strong>PAPA'S VOICE, FROM THE RIGHT:</strong> I'm down here.</p>
+						<p data-start="27.82" data-end="33.6">Follow my birds. Keep your lantern lit.
+							Before the house learns your voice, too.</p>
 					</div>
 				</details>
 			</div>
@@ -371,7 +372,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 		</div>
 
-		<script src="hollow-opening.js?v=opening-escape-1203"></script>
+		<script src="hollow-opening.js?v=inline-captions-1203"></script>
 		<script>
 // Android in-app browsers (the wallet, X, Facebook) call themselves "Version/4.0 Chrome/... Safari/...". Godot's
 // loader takes that for Safari 4 and refuses to start. Say Chrome, as the phone's own browser does.

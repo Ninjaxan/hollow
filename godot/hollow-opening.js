@@ -15,7 +15,12 @@
   const rewind = dialog.querySelector('[data-rewind]');
   const position = dialog.querySelector('#opening-position-slider');
   const time = dialog.querySelector('[data-time]');
-  const track = video.querySelector('track').track;
+  const track = video.addTextTrack('captions', 'English', 'en');
+  track.mode = 'disabled';
+  for (const paragraph of transcript.querySelectorAll('[data-start]')) {
+    const text = paragraph.textContent.split('\n').map(line => line.trim()).join('\n');
+    track.addCue(new VTTCue(Number(paragraph.dataset.start), Number(paragraph.dataset.end), text));
+  }
   const canvas = document.querySelector('#canvas');
   const openingSource = 'hollow-opening-story-web-1202.mp4';
   const captionsKey = 'hollow-opening-captions';
