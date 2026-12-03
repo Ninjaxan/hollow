@@ -222,6 +222,21 @@
     let lineReplay = null;
     let replayFrame = null;
 
+    const currentLetterLine = () => {
+      if (!videoRequested) return null;
+      const elapsed = pendingSeek ?? retryPosition ?? video.currentTime;
+      return letterParagraphs.reduce((latest, paragraph) =>
+        Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null);
+    };
+    const showPausedReplay = (completedCue = null) => {
+      const cue = completedCue ?? cueByParagraph.get(currentLetterLine());
+      if (!cue || loadFailed || !Number.isFinite(video.duration) || video.duration <= 0) return;
+      lineReplay = cue;
+      const label = completedCue ? 'Replay again' : 'Replay line';
+      replayAgain.textContent = label;
+      replayAgain.title = `${label} (Alt+R)`;
+      replayAgain.hidden = false;
+    };
     const clearLineReplay = () => {
       lineReplay = null;
       replayAgain.hidden = true;
@@ -377,7 +392,7 @@
       });
     };
 
-    const pausePlayback = () => {
+    const pausePlayback = (completedCue = null) => {
       pausedForResume = true;
       playRequest = null;
       clearLoading();
@@ -387,14 +402,13 @@
       toggle.hidden = false;
       toggle.textContent = 'Resume';
       dialog.setAttribute('data-video-paused', '');
+      showPausedReplay(completedCue);
     };
 
     const checkReplayEnd = () => {
       if (lineReplay && !video.paused && !video.seeking && !seekInFlight && video.currentTime >= lineReplay.endTime) {
         const completed = lineReplay;
-        pausePlayback();
-        lineReplay = completed;
-        replayAgain.hidden = false;
+        pausePlayback(completed);
         completedReplayCue = completed;
         renderCaptions();
       }
@@ -461,11 +475,7 @@
       prompt.hidden = false;
       updateReadButton();
       updatePosition();
-      const elapsed = pendingSeek ?? retryPosition ?? video.currentTime;
-      const currentLine = videoRequested
-        ? letterParagraphs.reduce((latest, paragraph) =>
-          Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null)
-        : null;
+      const currentLine = currentLetterLine();
       currentLine?.setAttribute('aria-current', 'true');
       findLine.hidden = !currentLine;
       if (currentLine && !loadFailed && Number.isFinite(video.duration) && video.duration > 0) {
@@ -643,6 +653,7 @@
       pendingSeek = null;
       if (target !== null) seekTo(target);
       updatePosition();
+      if (!seekInFlight && pausedForResume && !reading && prompt.hidden) showPausedReplay();
     }, { signal });
     video.addEventListener('timeupdate', updatePosition, { signal });
     if (typeof video.requestVideoFrameCallback !== 'function') {
