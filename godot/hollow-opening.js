@@ -9,6 +9,7 @@
   const read = dialog.querySelector('[data-read]');
   const toggle = dialog.querySelector('[data-toggle]');
   const captions = dialog.querySelector('[data-captions]');
+  const captionLine = dialog.querySelector('#opening-caption-line');
   const mute = dialog.querySelector('[data-mute]');
   const speed = dialog.querySelector('[data-speed]');
   const rewind = dialog.querySelector('[data-rewind]');
@@ -36,8 +37,16 @@
     speed.textContent = slowPlayback ? '0.8×' : '1×';
     speed.setAttribute('aria-pressed', String(slowPlayback));
   };
+  const renderCaptions = () => {
+    const cues = track.activeCues;
+    const text = cues ? Array.from(cues, cue => cue.getCueAsHTML().textContent).join('\n') : '';
+    captionLine.textContent = text;
+    captionLine.hidden = text === '';
+  };
+  track.addEventListener('cuechange', renderCaptions);
   const setCaptions = (enabled) => {
-    track.mode = enabled ? 'showing' : 'disabled';
+    track.mode = enabled ? 'hidden' : 'disabled';
+    renderCaptions();
     captions.setAttribute('aria-pressed', String(enabled));
   };
   const setMuted = (muted) => {
@@ -313,7 +322,7 @@
       requestSeek(Math.max(0, (pendingSeek ?? video.currentTime) - 5));
     }, { signal });
     captions.addEventListener('click', () => {
-      saveCaptionPreference(track.mode !== 'showing');
+      saveCaptionPreference(track.mode === 'disabled');
       setCaptions(captionPreference);
     }, { signal });
     mute.addEventListener('click', () => {
@@ -389,7 +398,7 @@
     setMuted(openingVolume === 0);
     applyPlaybackSpeed();
     if (readFirst) {
-      track.mode = 'disabled';
+      setCaptions(false);
       captions.hidden = true;
       if (video.hasAttribute('src')) {
         video.removeAttribute('src');
