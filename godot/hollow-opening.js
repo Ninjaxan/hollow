@@ -3,6 +3,7 @@
   const video = dialog.querySelector('video');
   const skip = dialog.querySelector('[data-skip]');
   const play = dialog.querySelector('[data-play]');
+  const smaller = dialog.querySelector('[data-smaller]');
   const prompt = dialog.querySelector('.opening-prompt');
   const loadMessage = dialog.querySelector('#opening-load-message');
   const buffering = dialog.querySelector('#opening-buffering');
@@ -23,8 +24,9 @@
     track.addCue(new VTTCue(Number(paragraph.dataset.start), Number(paragraph.dataset.end), text));
   }
   const canvas = document.querySelector('#canvas');
+  const smallerSource = 'hollow-opening-data-saver-1203.mp4';
   const openingSource = navigator.connection?.saveData
-    ? 'hollow-opening-data-saver-1203.mp4'
+    ? smallerSource
     : 'hollow-opening-story-web-1202.mp4';
   const captionsKey = 'hollow-opening-captions';
   const speedKey = 'hollow-opening-speed';
@@ -147,6 +149,7 @@
     let loadingTimer;
     let pausedForResume = false;
     let loadFailed = false;
+    let source = openingSource;
     let reading = false;
     let videoRequested = false;
     let playRequest;
@@ -210,6 +213,7 @@
       clearLoading();
       toggle.hidden = true;
       play.hidden = false;
+      smaller.hidden = !retry || source === smallerSource;
       loadMessage.hidden = !retry;
       transcript.hidden = true;
       updateReadButton();
@@ -245,7 +249,7 @@
       videoRequested = true;
       captions.hidden = false;
       setCaptions(captionPreference ?? video.muted);
-      if (!video.hasAttribute('src') || video.error) video.src = openingSource;
+      if (!video.hasAttribute('src') || video.error) video.src = source;
     };
 
     const start = () => {
@@ -253,7 +257,8 @@
       if (loadFailed) {
         loadFailed = false;
         transcript.open = false;
-        video.load();
+        if (video.getAttribute('src') === source) video.load();
+        else video.src = source;
         applyPlaybackSpeed();
       }
       updatePosition();
@@ -314,6 +319,7 @@
       reading = true;
       toggle.hidden = true;
       play.hidden = true;
+      smaller.hidden = true;
       loadMessage.hidden = true;
       transcript.hidden = false;
       transcript.open = true;
@@ -337,6 +343,11 @@
     }, { signal });
     skip.addEventListener('click', finish, { signal });
     play.addEventListener('click', () => {
+      dialog.focus({ preventScroll: true });
+      start();
+    }, { signal });
+    smaller.addEventListener('click', () => {
+      source = smallerSource;
       dialog.focus({ preventScroll: true });
       start();
     }, { signal });
