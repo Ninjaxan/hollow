@@ -10,6 +10,7 @@ exclude:
   - "godot/hollow-river-loading-feedback-1203.pck"
   - "godot/hollow-mobile-turn-smoothing-1203.pck"
   - "godot/hollow-towpath-indexed-reeds-1204.pck"
+  - "godot/hollow-towpath-early-bend-mist-1204.pck"
   - "godot/hollow-mobile-off-stick-taps-1204.pck"
   - "godot/hollow-mobile-steady-stick-1204.pck"
   - "godot/hollow-mobile-stick-thresholds-1203.pck"
