@@ -1,6 +1,8 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-mobile-action-slide-off-1204.pck"
+  - "godot/hollow-mobile-visibility-input-1204.pck"
   - "godot/hollow-mobile-stick-handoff-1204.pck"
   - "godot/hollow-mobile-focus-release-1204.pck"
   - "godot/hollow-mobile-look-handoff-1204.pck"
