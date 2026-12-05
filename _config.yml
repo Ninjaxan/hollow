@@ -1,6 +1,8 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-manor-crooked-frame-1204.pck"
+  - "godot/hollow-lamplighter-warm-reveal-1204.pck"
   - "godot/hollow-mobile-batch-cancel-1204.pck"
   - "godot/hollow-lamplighter-smooth-chase-1205.pck"
   - "godot/hollow-mobile-batch-end-1204.pck"
