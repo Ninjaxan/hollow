@@ -1,6 +1,8 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-kitchen-sigil-smooth-1205.pck"
+  - "godot/hollow-mobile-button-crosses-touch-1205.pck"
   - "godot/hollow-mobile-button-appears-1204.pck"
   - "godot/hollow-cellar-entry-view-1205.pck"
   - "godot/hollow-mobile-viewport-margins-1204.pck"
