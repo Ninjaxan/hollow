@@ -457,7 +457,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 }());
 		</script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"hollow-orchard-search","mainPack":"hollow-first-visit-1206.pck","experimentalVK":true,"fileSizes":{"hollow-orchard-search.wasm":37695054,"hollow-first-visit-1206.pck":98441648},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"hollow-orchard-search","mainPack":"hollow-light-voice-1206.pck","experimentalVK":true,"fileSizes":{"hollow-orchard-search.wasm":37695054,"hollow-light-voice-1206.pck":85973696},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // Godot's web renderer compiles four lightmap-capable default programs per material up front. Hollow has no
 // lightmaps, so every real draw uses a DISABLE_LIGHTMAP program; the defaults only froze the page (100 of 186).
@@ -513,6 +513,22 @@ const GODOT_THREADS_ENABLED = false;
 	let stallTimer;
 	let loadedBytes = 0;
 	let preparingTitle = false;
+	// 12-06 web counters: the page beacon fires before the ~100 MB download, so a visitor who gives up while
+	// loading still counts (h_page, h_loadleave with percent + seconds, h_loaded). Godot's own id is not readable yet.
+	const hollowT0 = Date.now();
+	const hollowPid = (() => { try { let v = localStorage.getItem('hollow_pid'); if (!v) { v = Math.random().toString(16).slice(2, 10); localStorage.setItem('hollow_pid', v); } return v; } catch (e) { return 'none'; } })();
+	const hollowBeacon = (event, extra) => { try { navigator.sendBeacon('https://dungeon.games/ascendancy/t?e=h_' + event + '&id=' + hollowPid + '&g=hollow' + (extra || '')); } catch (e) {} };
+	let hollowRef = ''; try { hollowRef = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+	hollowBeacon('page', '&dev=' + (/Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? 'm' : 'd') + (/Electron/.test(navigator.userAgent) ? '&l=1' : '') + (hollowRef ? '&ref=' + encodeURIComponent(hollowRef) : ''));
+	let hollowLoadPct = 0;
+	let hollowLoadGone = false;
+	const hollowLoadLeave = () => {
+		if (!initializing || hollowLoadGone) return;
+		hollowLoadGone = true;
+		hollowBeacon('loadleave', '&pct=' + hollowLoadPct + '&s=' + Math.round((Date.now() - hollowT0) / 1000));
+	};
+	addEventListener('pagehide', hollowLoadLeave);
+	document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hollowLoadLeave(); });
 
 	function updateLoadingMessage(stalled = false) {
 		let message = stalled ? 'Still loading Hollow…' : 'Loading Hollow…';
@@ -655,6 +671,7 @@ const GODOT_THREADS_ENABLED = false;
 					statusProgress.value = current;
 					// The wasm arrives compressed, so percent is honest where megabytes would not be.
 					statusPercent.textContent = Math.floor(current / total * 100) + '%';
+					hollowLoadPct = Math.floor(current / total * 100);
 				} else {
 					statusPercent.textContent = '';
 					statusProgress.removeAttribute('value');
@@ -663,6 +680,7 @@ const GODOT_THREADS_ENABLED = false;
 			},
 		}).then(() => {
 			clearTimeout(stallTimer);
+			hollowBeacon('loaded', '&s=' + Math.round((Date.now() - hollowT0) / 1000));
 			setStatusMode('hidden');
 			requestAnimationFrame(() => window.hollowPrepareOpening?.());
 		}, displayFailureNotice);
