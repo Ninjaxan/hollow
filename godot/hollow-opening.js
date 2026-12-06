@@ -227,6 +227,10 @@
     let retryPosition = null;
     let lineReplay = null;
     let replayFrame = null;
+    // 12-06: seconds of Mara's letter actually played (a drag past it doesn't count as hearing it).
+    const letterEnd = Math.max(...letterParagraphs.map((line) => Number(line.dataset.end) || 0));
+    let letterPlayed = 0;
+    let lastTick = null;
 
     const currentLetterLine = () => {
       if (!videoRequested) return null;
@@ -303,8 +307,7 @@
       if (signal.aborted) return;
       // 12-06: tell the house whether Mara's letter was heard, so it doesn't open the same letter again.
       if (!replay) {
-        const letterEnd = Math.max(...letterParagraphs.map((line) => Number(line.dataset.end) || 0));
-        window.hollowLetterHeard = reading || (videoRequested && (pendingSeek ?? video.currentTime) >= letterEnd - 0.5);
+        window.hollowLetterHeard = reading || letterPlayed >= letterEnd * 0.8;
       }
       events.abort();
       clearLoading();
@@ -679,6 +682,12 @@
       if (!seekInFlight && pausedForResume && !reading && prompt.hidden) showPausedReplay();
     }, { signal });
     video.addEventListener('timeupdate', updatePosition, { signal });
+    video.addEventListener('timeupdate', () => {
+      const now = video.currentTime;
+      if (lastTick !== null && !video.seeking && now > lastTick && now - lastTick < 1.5) letterPlayed += Math.max(0, Math.min(now, letterEnd) - lastTick);
+      lastTick = video.seeking ? null : now;
+    }, { signal });
+    video.addEventListener('seeking', () => { lastTick = null; }, { signal });
     if (typeof video.requestVideoFrameCallback !== 'function') {
       video.addEventListener('timeupdate', checkReplayEnd, { signal });
     }
