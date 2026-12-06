@@ -301,6 +301,11 @@
 
     const finish = () => {
       if (signal.aborted) return;
+      // 12-06: tell the house whether Mara's letter was heard, so it doesn't open the same letter again.
+      if (!replay) {
+        const letterEnd = Math.max(...letterParagraphs.map((line) => Number(line.dataset.end) || 0));
+        window.hollowLetterHeard = reading || (videoRequested && (pendingSeek ?? video.currentTime) >= letterEnd - 0.5);
+      }
       events.abort();
       clearLoading();
       clearLineReplay();
