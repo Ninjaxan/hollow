@@ -75,6 +75,8 @@
     return connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
   };
   const captionsKey = 'hollow-opening-captions';
+  // 12-06: phones are often on silent or in public, and the letter is the story: captions start on there.
+  const onPhone = matchMedia('(pointer: coarse)').matches;
   const speedKey = 'hollow-opening-speed';
   const letterSizeKey = 'hollow-opening-large-letter';
   const setLetterSize = (large) => {
@@ -374,7 +376,7 @@
       videoRequested = true;
       video.poster = 'hollow-opening-poster-1203.webp';
       captions.hidden = false;
-      setCaptions(captionPreference ?? video.muted);
+      setCaptions(captionPreference ?? (video.muted || onPhone));
       if (video.getAttribute('src') !== source || video.error) video.src = source;
     };
 
@@ -597,7 +599,7 @@
       const muted = !video.muted;
       if (!muted && video.volume === 0) video.volume = 0.5;
       setMuted(muted);
-      if (captionPreference === null) setCaptions(muted);
+      if (captionPreference === null) setCaptions(muted || onPhone);
     }, { signal });
     speed.addEventListener('click', () => {
       slowPlayback = !slowPlayback;
