@@ -192,7 +192,11 @@ body {
 	background: #0b0909;
 	color: var(--paper);
 }
-#hollow-opening[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+#hollow-opening[open] {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: minmax(0, 1fr) auto;
+}
 #hollow-opening:focus { outline: none; }
 #hollow-opening::backdrop { background: #0b0909; }
 #hollow-opening video { grid-area: 1 / 1; display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -325,6 +329,8 @@ body {
 	background: #30231a;
 }
 #hollow-opening [data-toggle]:hover { background: #433021; }
+#hollow-opening [data-read] { border-color: #8d6c46; background: #30231a; }
+#hollow-opening [data-read]:hover { background: #433021; }
 #hollow-opening [data-skip] { border-color: #604a32; background: #241a13; }
 #hollow-opening [data-skip]:hover { background: #3a291b; }
 .opening-prompt {
@@ -550,7 +556,14 @@ body {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		width: 100%;
 	}
-	#hollow-opening:not([data-reading]) [data-skip] { grid-column: -2 / -1; }
+	#hollow-opening:not([data-reading]) [data-read] { grid-column: span 2; }
+	#hollow-opening:not([data-reading]) button[data-skip] {
+		grid-column: -2 / -1;
+		padding-inline: 4px;
+		font-size: 13px;
+		line-height: 1.2;
+		white-space: normal;
+	}
 	#hollow-opening:has(.opening-prompt:not([hidden]) > #opening-load-message:not([hidden])) .opening-actions { display: flex; }
 	#hollow-opening:has(.opening-prompt:not([hidden]) > #opening-load-message:not([hidden])) :is([data-read], [data-skip]) { flex: 1; }
 }
@@ -605,6 +618,10 @@ body {
 	}
 	#opening-caption-line { margin-bottom: 2px; padding: 2px 7px; line-height: 1.15; }
 	:is(#opening-buffering, #opening-paused) { margin-top: max(3px, env(safe-area-inset-top)); padding: 0 6px; }
+}
+@media (max-width: 300px) and (max-height: 320px) {
+	:is(#opening-buffering, #opening-paused) { gap: 4px; }
+	#hollow-opening :is(#opening-buffering, #opening-paused) button { padding-inline: 7px; }
 }
 		</style>
 		<noscript><style>#status-card .status-label, #status-progress { display: none; }</style></noscript>
