@@ -175,6 +175,7 @@ body {
 .status-actions > :is(.status-retry, a):focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
 
 #hollow-opening {
+	--opening-side-inset: max(16px, env(safe-area-inset-left) + 12px, env(safe-area-inset-right) + 12px);
 	position: fixed;
 	inset: 0;
 	width: 100%;
@@ -244,7 +245,7 @@ body {
 #hollow-opening[data-video-paused]:not([data-reading]) #opening-paused { display: flex; }
 .opening-controls {
 	box-sizing: border-box;
-	width: min(1120px, calc(100% - max(32px, env(safe-area-inset-left) + env(safe-area-inset-right) + 24px)));
+	width: min(1120px, calc(100% - 2 * var(--opening-side-inset)));
 	margin: 0 auto max(8px, env(safe-area-inset-bottom));
 	padding: 5px 0 0;
 	display: flex;
@@ -321,7 +322,7 @@ body {
 	grid-area: 1 / 1;
 	place-self: center;
 	box-sizing: border-box;
-	width: min(30rem, calc(100% - 32px));
+	width: min(30rem, calc(100% - 2 * var(--opening-side-inset)));
 	max-height: calc(100% - 16px);
 	padding: 8px;
 	overflow: auto;
@@ -337,7 +338,7 @@ body {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
-	width: min(26rem, calc(100% - max(32px, env(safe-area-inset-left) + env(safe-area-inset-right) + 24px)));
+	width: min(26rem, calc(100% - 2 * var(--opening-side-inset)));
 	padding: 16px;
 	border: 1px solid #8d6a44;
 	border-radius: 12px 12px 4px 4px;
@@ -409,7 +410,7 @@ body {
 #hollow-opening[data-reading] video { visibility: hidden; }
 #hollow-opening[data-reading] :is(.opening-position, [data-captions]) { display: none; }
 #hollow-opening[data-reading] :is(.opening-prompt, .opening-controls) {
-	width: min(38rem, calc(100% - max(32px, env(safe-area-inset-left) + env(safe-area-inset-right) + 24px)));
+	width: min(38rem, calc(100% - 2 * var(--opening-side-inset)));
 }
 #hollow-opening[data-reading] .opening-controls { border-top: 1px solid #594531; }
 #hollow-opening[data-reading] .opening-actions { margin-left: auto; }
