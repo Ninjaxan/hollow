@@ -1,6 +1,9 @@
 # GitHub Pages serves the current Godot build and recent rollback packs.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
+  - "godot/hollow-listening-stone-warm-1206.pck"
+  - "godot/hollow-mobile-stick-button-handoff-1206.pck"
+  - "godot/hollow-mobile-touch-cancel-turn-1206.pck"
   - "godot/hollow-waterworks-flood-warm-1205.pck"
   - "godot/hollow-mobile-button-drag-1205.pck"
   - "godot/hollow-listening-entry-1205.pck"
