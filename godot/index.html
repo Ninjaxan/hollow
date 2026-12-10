@@ -121,19 +121,28 @@ body {
 	margin-bottom: 9px;
 }
 #status-text { font: 20px/1.2 Georgia, serif; }
-#status-percent { color: var(--muted); font: 600 13px system-ui, sans-serif; }
-#status-progress, #opening-progress {
+#status-percent {
+	color: var(--paper);
+	font: 600 14px system-ui, sans-serif;
+	font-variant-numeric: tabular-nums;
+}
+#status-progress {
 	display: block;
+	box-sizing: border-box;
 	width: 100%;
-	height: 5px;
+	height: 8px;
 	appearance: none;
-	border: 0;
-	background: #423022;
+	border: 1px solid #806242;
+	border-radius: 5px;
+	background: #30231a;
 	color: var(--brass);
 }
-progress::-webkit-progress-bar { background: #423022; }
-progress::-webkit-progress-value { background: var(--brass); }
-progress::-moz-progress-bar { background: var(--brass); }
+#status-progress:indeterminate {
+	background: repeating-linear-gradient(135deg, #30231a 0 5px, #594531 5px 9px);
+}
+#status-progress::-webkit-progress-bar { border-radius: 4px; background: transparent; }
+#status-progress::-webkit-progress-value { border-radius: 4px; background: var(--brass); }
+#status-progress::-moz-progress-bar { border-radius: 4px; background: var(--brass); }
 #status-notice {
 	max-height: 58vh;
 	overflow: auto;
