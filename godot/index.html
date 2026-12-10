@@ -373,6 +373,7 @@ body {
 #opening-transcript {
 	margin-top: 10px;
 	border: 1px solid #604a32;
+	border-radius: 8px 8px 3px 3px;
 	background: #16110f;
 	text-align: left;
 }
@@ -380,9 +381,13 @@ body {
 	box-sizing: border-box;
 	min-height: 44px;
 	padding: 11px 14px;
-	font: 600 15px/1.5 system-ui, sans-serif;
+	border-radius: 7px 7px 0 0;
+	background: #241a13;
+	font: 600 18px/1.2 Georgia, serif;
 	cursor: pointer;
 }
+#opening-transcript summary::marker { color: var(--brass); }
+#opening-transcript:not([open]) summary { border-radius: 7px 7px 2px 2px; }
 #opening-transcript summary:hover { background: #30251c; }
 .opening-letter {
 	padding: 2px 14px 14px;
@@ -422,6 +427,7 @@ body {
 	border-color: #a28255;
 	background: #493320;
 }
+#hollow-opening[data-reading] [data-letter-size][aria-pressed="true"] { box-shadow: inset 0 -2px #d1a774; }
 #hollow-opening[data-reading] .opening-prompt {
 	place-self: stretch center;
 	max-height: none;
@@ -434,6 +440,7 @@ body {
 #hollow-opening[data-reading] .opening-letter {
 	padding: 14px 16px 16px;
 	border-top: 1px solid #947548;
+	border-radius: 0 0 2px 2px;
 	background: linear-gradient(#dec7a0, #d0b58d);
 	color: #2c2118;
 	font-size: clamp(17px, 2.1vw, 21px);
