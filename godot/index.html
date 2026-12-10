@@ -477,7 +477,8 @@ body {
 	#status {
 		display: grid;
 		grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
-		grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+		grid-template-rows: auto auto;
+		align-content: center;
 		justify-items: center;
 		row-gap: clamp(6px, 2vh, 16px);
 		padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
@@ -490,13 +491,13 @@ body {
 		grid-column: 2;
 	}
 	#status-wordmark {
-		grid-row: 2;
+		grid-row: 1;
 		width: min(455px, 94%);
 		max-height: min(27vh, 160px);
 		object-fit: contain;
 	}
 	#status-card, #status-notice {
-		grid-row: 3;
+		grid-row: 2;
 		width: min(320px, 100%);
 		max-height: 52vh;
 		overflow-y: auto;
@@ -507,7 +508,7 @@ body {
 	#status {
 		background: #05070b url("hollow-loading-tall.webp?v=3") top center / cover no-repeat;
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-rows: minmax(0, 1fr) auto auto;
+		align-content: end;
 		padding-bottom: max(clamp(12px, 7vh, 56px), env(safe-area-inset-bottom));
 	}
 	#status-wordmark, #status-card, #status-notice { grid-column: 1; }
@@ -548,6 +549,10 @@ body {
 	#status { grid-template-columns: minmax(0, 1fr); }
 	#status-wordmark, #status-card, #status-notice { grid-column: 1; }
 	#status-wordmark { width: min(250px, 80vw); }
+}
+@media (orientation: landscape) and (max-height: 240px) {
+	#status-wordmark { max-height: 22vh; }
+	#status-card, #status-notice { max-height: 58vh; }
 }
 @media (max-height: 420px) {
 	#status-card, #status-notice { padding: 10px 12px; }
