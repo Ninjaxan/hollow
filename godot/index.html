@@ -151,23 +151,28 @@ body {
 	font: 15px/1.45 system-ui, sans-serif;
 }
 #status-error { margin: 0; white-space: pre-line; }
-.status-retry {
-	display: block;
+.status-actions { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; }
+.status-actions > :is(.status-retry, a) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
 	min-height: 44px;
-	margin-top: 12px;
 	padding: 6px 12px;
-	border: 1px solid var(--brass);
-	background: #35271c;
+	border: 1px solid var(--rim);
+	background: #241a13;
 	color: inherit;
 	font: 600 14px system-ui, sans-serif;
+	text-align: center;
+}
+.status-actions .status-retry {
+	border-color: var(--brass);
+	background: #35271c;
 	cursor: pointer;
 }
-.status-retry:hover { background: #493422; }
-.status-retry:focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
-.status-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; }
-.status-actions .status-retry { margin-top: 0; }
-.status-actions a { display: inline-flex; align-items: center; min-height: 44px; color: var(--paper); text-underline-offset: 3px; }
-.status-actions a:focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
+.status-actions a { text-underline-offset: 3px; }
+.status-actions > :is(.status-retry, a):hover { background: #493422; }
+.status-actions > :is(.status-retry, a):focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
 
 #hollow-opening {
 	position: fixed;
@@ -513,9 +518,12 @@ body {
 	#status-card, #status-notice { padding: 10px 12px; }
 	#status-text { font-size: 17px; }
 	#status .status-label { gap: 2px 8px; margin-bottom: 5px; }
-	#status .status-actions { gap: 2px 8px; margin-top: 7px; }
-	#status .status-actions a, #status .status-retry { font: 600 13px system-ui, sans-serif; }
-	#status .status-retry { padding-inline: 9px; }
+	#status .status-actions { margin-top: 7px; }
+	#status .status-actions > :is(.status-retry, a) {
+		flex-grow: 1;
+		padding-inline: 9px;
+		font-size: 13px;
+	}
 }
 @media (max-height: 400px) {
 	.opening-position { display: flex; align-items: center; gap: 8px; }
