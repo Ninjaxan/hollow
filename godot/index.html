@@ -440,17 +440,20 @@ body {
 	line-height: 1.55;
 }
 #hollow-opening[data-reading] .opening-letter p[aria-current="true"] {
-	background: #7e522619;
+	border-radius: 2px;
+	background: #c7a77a;
+	box-shadow: 0 0 0 3px #c7a77a;
 }
 #hollow-opening[data-reading] .opening-letter p[aria-current="true"]::before {
-	background: #79512f;
+	width: 3px;
+	background: #674326;
 }
 #hollow-opening[data-reading] .opening-letter [data-replay-line] {
-	border-color: #947548;
-	background: #ead6b4;
-	color: #402816;
+	border-color: #5b3d25;
+	background: #5b3d25;
+	color: #fff1da;
 }
-#hollow-opening[data-reading] .opening-letter [data-replay-line]:hover { background: #f0ddbd; }
+#hollow-opening[data-reading] .opening-letter [data-replay-line]:hover { background: #704e2f; }
 #hollow-opening[data-reading] .opening-letter [data-replay-line]:focus-visible { outline-color: #5d3b24; }
 #hollow-opening[data-large-letter] .opening-letter {
 	font-size: clamp(22px, 2.8vw, 28px);
