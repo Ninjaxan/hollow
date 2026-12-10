@@ -260,7 +260,14 @@ body {
 .opening-position { flex: 1; min-width: 0; }
 .opening-position .status-label { margin-bottom: 7px; }
 .opening-title { font: 19px/1.2 Georgia, serif; }
-[data-time] { color: var(--muted); font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.opening-position [data-time] {
+	min-inline-size: 8.5ch;
+	color: var(--paper);
+	font: 600 13px/1.25 system-ui, sans-serif;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
+}
 .opening-scrub { display: flex; align-items: center; gap: 8px; }
 #opening-position-slider {
 	display: block;
