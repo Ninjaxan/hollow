@@ -363,10 +363,45 @@ progress::-moz-progress-bar { background: var(--brass); }
 #hollow-opening[data-large-letter] .opening-letter {
 	font-size: clamp(22px, 2.8vw, 28px);
 }
+@media (orientation: portrait), (max-height: 460px) {
+	#status {
+		display: grid;
+		grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+		justify-items: center;
+		row-gap: clamp(6px, 2vh, 16px);
+		padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+			max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+	}
+	#status-wordmark, #status-card, #status-notice {
+		position: relative;
+		inset: auto;
+		transform: none;
+		grid-column: 2;
+	}
+	#status-wordmark {
+		grid-row: 2;
+		width: min(455px, 94%);
+		max-height: min(27vh, 160px);
+		object-fit: contain;
+	}
+	#status-card, #status-notice {
+		grid-row: 3;
+		width: min(320px, 100%);
+		max-height: 52vh;
+		overflow-y: auto;
+		touch-action: pan-y;
+	}
+}
 @media (orientation: portrait) {
-	#status { background: #05070b url("hollow-loading-tall.webp?v=3") top center / cover no-repeat; }
-	#status-wordmark { top: auto; bottom: calc(8% + 92px); left: 50%; transform: translateX(-50%); width: min(380px, 80vw); }
-	#status-card, #status-notice { top: auto; left: 50%; bottom: 8%; transform: translateX(-50%); width: min(320px, 88vw); }
+	#status {
+		background: #05070b url("hollow-loading-tall.webp?v=3") top center / cover no-repeat;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr) auto auto;
+		padding-bottom: max(clamp(12px, 7vh, 56px), env(safe-area-inset-bottom));
+	}
+	#status-wordmark, #status-card, #status-notice { grid-column: 1; }
+	#status-wordmark { width: min(380px, 80vw); }
 }
 @media (max-width: 620px) {
 	.opening-controls { flex-wrap: wrap; }
@@ -388,8 +423,18 @@ progress::-moz-progress-bar { background: var(--brass); }
 	}
 	#hollow-opening:not([data-reading]) [data-skip] { grid-column: -2 / -1; }
 }
-@media (max-width: 520px) and (orientation: landscape) {
-	#status-card, #status-notice { left: 50%; width: min(320px, calc(100% - 32px)); }
+@media (max-width: 380px) and (max-height: 460px) and (orientation: landscape) {
+	#status { grid-template-columns: minmax(0, 1fr); }
+	#status-wordmark, #status-card, #status-notice { grid-column: 1; }
+	#status-wordmark { width: min(250px, 80vw); }
+}
+@media (max-height: 420px) {
+	#status-card, #status-notice { padding: 10px 12px; }
+	#status-text { font-size: 17px; }
+	#status .status-label { gap: 2px 8px; margin-bottom: 5px; }
+	#status .status-actions { gap: 2px 8px; margin-top: 7px; }
+	#status .status-actions a, #status .status-retry { font: 600 13px system-ui, sans-serif; }
+	#status .status-retry { padding-inline: 9px; }
 }
 @media (max-height: 400px) {
 	.opening-position { display: flex; align-items: center; gap: 8px; }
