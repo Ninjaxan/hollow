@@ -269,6 +269,16 @@ progress::-moz-progress-bar { background: var(--brass); }
 #hollow-opening button:hover { background: #30251c; }
 #hollow-opening :is(button, summary, input, p[aria-current]):focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
 #hollow-opening button[aria-pressed="true"] { border-color: #836745; background: #35271c; }
+#hollow-opening :is([data-captions], [data-caption-size]) {
+	border-color: #76583a;
+	background: #241a13;
+}
+#hollow-opening :is([data-captions], [data-caption-size]):hover { background: #433021; }
+#hollow-opening :is([data-captions], [data-caption-size])[aria-pressed="true"] {
+	border-color: #c29a66;
+	background: #493320;
+	box-shadow: inset 0 -2px #d1a774;
+}
 #hollow-opening [data-speed] { min-width: 56px; }
 #hollow-opening [data-mute] { min-width: 82px; }
 #hollow-opening .opening-scrub button {
