@@ -1,4 +1,4 @@
-# GitHub Pages serves the current Godot build and recent rollback packs.
+# GitHub Pages serves the current Godot build and the last live pack for rollback.
 # Older packs remain in Git. Exclude them from the static site artifact.
 exclude:
   - "godot/hollow-listening-stone-warm-1206.pck"
@@ -527,4 +527,13 @@ exclude:
   - "godot/hollow-morning-balance-1210.pck"
   - "godot/hollow-morning-progressive-1210.pck"
   - "godot/hollow-morning-dawn-setup-1210.pck"
-  - "godot/hollow-morning-dawn-mara-1210.pck"
+  - "godot/hollow-camera-missed-lift-1210.pck"
+  - "godot/hollow-morning-dawn-prime-selected-1210.pck"
+  - "godot/hollow-morning-dawn-yard-main-1210.pck"
+  - "godot/hollow-morning-dressing-1210.pck"
+  - "godot/hollow-morning-short-horizons-1210.pck"
+  - "godot/hollow-morning-sky-backdrop-1210.pck"
+  - "godot/hollow-stick-speed-visuals-1210.pck"
+  - "godot/hollow-touch-cancel-reconcile-1210.pck"
+  - "godot/hollow-touch-move-recovery-1210.pck"
+  - "godot/hollow-touch-start-recovery-1210.pck"
