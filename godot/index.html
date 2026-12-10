@@ -418,6 +418,7 @@ body {
 	border-color: #76583a;
 	background: #241a13;
 }
+#hollow-opening[data-reading] [data-find-line] { border-color: #a28255; }
 #hollow-opening[data-reading] [data-skip] {
 	border-color: #a28255;
 	background: #3b2a1d;
@@ -525,7 +526,14 @@ body {
 }
 @media (max-width: 480px) {
 	#hollow-opening[data-reading] .opening-actions { width: 100%; }
-	#hollow-opening[data-reading] :is([data-read], [data-skip]) { flex: 1; }
+	#hollow-opening[data-reading] .opening-actions button {
+		flex: 1;
+		padding-inline: 5px;
+		font-size: 13px;
+		line-height: 1.2;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
 	#hollow-opening:not([data-reading]) .opening-actions {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
