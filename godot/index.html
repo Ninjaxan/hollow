@@ -249,10 +249,11 @@ progress::-moz-progress-bar { background: var(--brass); }
 	display: block;
 	flex: 1;
 	min-width: 0;
-	height: 28px;
+	height: 44px;
 	margin: 0;
 	accent-color: #d1a774;
 }
+#opening-position-slider:enabled { cursor: pointer; }
 .opening-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 #hollow-opening button {
 	min-height: 44px;
@@ -270,8 +271,21 @@ progress::-moz-progress-bar { background: var(--brass); }
 #hollow-opening button[aria-pressed="true"] { border-color: #836745; background: #35271c; }
 #hollow-opening [data-speed] { min-width: 56px; }
 #hollow-opening [data-mute] { min-width: 82px; }
-#hollow-opening .opening-scrub button { padding-inline: 6px; }
-#hollow-opening .opening-scrub button:disabled { opacity: .45; background: transparent; cursor: default; }
+#hollow-opening .opening-scrub button {
+	padding-inline: 6px;
+	border-color: #76583a;
+	background: #241a13;
+}
+#hollow-opening .opening-scrub button:enabled:hover {
+	border-color: #a28255;
+	background: #433021;
+}
+#hollow-opening .opening-scrub button:disabled {
+	opacity: .45;
+	border-color: transparent;
+	background: transparent;
+	cursor: default;
+}
 #hollow-opening [data-toggle] {
 	border-color: #7a5c3d;
 	background: #30231a;
