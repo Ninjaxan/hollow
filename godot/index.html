@@ -327,10 +327,26 @@ progress::-moz-progress-bar { background: var(--brass); }
 #hollow-opening [data-letter-size] { display: none; }
 #hollow-opening[data-reading] [data-letter-size] { display: block; margin: 0 0 6px auto; }
 #hollow-opening[data-reading] .opening-letter {
-	padding: 4px 14px 14px;
+	padding: 14px 16px 16px;
+	border-top: 1px solid #947548;
+	background: linear-gradient(#dec7a0, #d0b58d);
+	color: #2c2118;
 	font-size: clamp(17px, 2.1vw, 21px);
 	line-height: 1.55;
 }
+#hollow-opening[data-reading] .opening-letter p[aria-current="true"] {
+	background: #7e522619;
+}
+#hollow-opening[data-reading] .opening-letter p[aria-current="true"]::before {
+	background: #79512f;
+}
+#hollow-opening[data-reading] .opening-letter [data-replay-line] {
+	border-color: #947548;
+	background: #ead6b4;
+	color: #402816;
+}
+#hollow-opening[data-reading] .opening-letter [data-replay-line]:hover { background: #f0ddbd; }
+#hollow-opening[data-reading] .opening-letter [data-replay-line]:focus-visible { outline-color: #5d3b24; }
 #hollow-opening[data-large-letter] .opening-letter {
 	font-size: clamp(22px, 2.8vw, 28px);
 }
