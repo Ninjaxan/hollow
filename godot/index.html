@@ -61,30 +61,33 @@ body {
 	display: grid;
 	place-items: center;
 	padding: 16px;
-	background: #10100eea;
+	background: radial-gradient(ellipse at 50% 45%, #292019, #100e0d 70%);
 }
 .scene-transition .field-plate {
 	box-sizing: border-box;
 	width: min(100%, 350px);
-	padding: 22px 24px;
+	padding: 24px 26px;
+	border-color: #91734d;
+	border-radius: 18px 18px 5px 5px;
+	background: linear-gradient(#32251b, #211914);
+	box-shadow: none;
 	text-align: center;
-	font: 23px/1.3 Georgia, serif;
+	text-wrap: balance;
+	font: clamp(19px, 5.6vw, 23px)/1.3 Georgia, serif;
+}
+.scene-transition .field-plate::before {
+	inset: 5px;
+	border-color: #654d33;
+	border-radius: 13px 13px 2px 2px;
 }
 .scene-transition .field-plate::after {
-	display: block;
-	width: 44px;
-	height: 2px;
-	margin: 13px auto 0;
-	background: var(--brass);
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(circle at 14px 50%, #aa8556 0 2px, transparent 2.5px),
+		radial-gradient(circle at calc(100% - 14px) 50%, #aa8556 0 2px, transparent 2.5px);
 	content: "";
-	animation: transition-lantern 1.5s ease-in-out infinite alternate;
-}
-@keyframes transition-lantern {
-	from { opacity: .35; }
-	to { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-	.scene-transition .field-plate::after { animation: none; }
+	pointer-events: none;
 }
 
 #status {
