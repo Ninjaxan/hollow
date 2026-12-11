@@ -122,6 +122,10 @@ body {
 	overflow-y: auto;
 	touch-action: pan-y;
 }
+#status :is(#status-card, #status-notice)[data-offline] {
+	--wood: #312019;
+	--rim: #a67257;
+}
 .status-label {
 	display: flex;
 	flex-wrap: wrap;
@@ -872,11 +876,13 @@ const GODOT_THREADS_ENABLED = false;
 	document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hollowLoadLeave(); });
 
 	function updateLoadingMessage(stalled = false) {
+		const offline = !preparingTitle && !navigator.onLine;
+		statusCard.toggleAttribute('data-offline', offline);
 		let message = stalled ? 'Still loading Hollow…' : 'Loading Hollow…';
 		if (preparingTitle) {
 			message = stalled ? 'The title screen is taking longer…' : 'Preparing the title screen…';
-		} else if (!navigator.onLine) {
-			message = 'Connection lost. Waiting to load Hollow…';
+		} else if (offline) {
+			message = 'Offline. Waiting to reconnect…';
 		}
 		if (statusText.textContent !== message) statusText.textContent = message;
 	}
@@ -918,7 +924,9 @@ const GODOT_THREADS_ENABLED = false;
 		} else {
 			let sawOffline = false;
 			const updateConnectionMessage = () => {
-				if (!navigator.onLine) {
+				const offline = !navigator.onLine;
+				statusNotice.toggleAttribute('data-offline', offline);
+				if (offline) {
 					sawOffline = true;
 					statusError.textContent = 'You’re offline. Reconnect, then try again.';
 				} else {
