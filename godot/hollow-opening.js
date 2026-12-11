@@ -106,8 +106,10 @@
     // Opening controls work even when the browser blocks storage.
   }
   const toggleTextSize = () => {
+    const place = dialog.hasAttribute('data-reading') ? getReadingPlace() : null;
     const large = !dialog.hasAttribute('data-large-letter');
     setLetterSize(large);
+    if (place) restoreReadingPlace(place);
     try {
       if (large) localStorage.setItem(letterSizeKey, 'on');
       else localStorage.removeItem(letterSizeKey);
