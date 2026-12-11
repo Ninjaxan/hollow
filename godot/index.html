@@ -543,6 +543,9 @@ body {
 	#status-wordmark, #status-card, #status-notice { grid-column: 1; }
 	#status-wordmark { width: min(380px, 80vw); }
 }
+@media (orientation: portrait) and (min-aspect-ratio: 4 / 5) {
+	#status { background-position: center 35%; }
+}
 @media (max-width: 620px) {
 	.opening-controls { flex-wrap: wrap; }
 	.opening-position { flex-basis: 100%; }
