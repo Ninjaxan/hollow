@@ -263,6 +263,7 @@
     let source = preferSmallerOpening() ? smallerSource : fullSource;
     let reading = false;
     let readingPlace = readSavedPlace();
+    let readingSaveTimer;
     let readerViewport;
     let readerScrollTop;
     let placeBeforeFind = null;
@@ -358,6 +359,7 @@
         window.hollowLetterHeard = reading || letterPlayed >= letterEnd * 0.8;
       }
       events.abort();
+      clearTimeout(readingSaveTimer);
       saveReadingPlace(null);
       clearLoading();
       clearLineReplay();
@@ -525,7 +527,10 @@
       if (reading && readerViewport === readerViewportSize() && readerScrollTop !== prompt.scrollTop) return getReadingPlace();
       return readingPlace;
     };
-    const rememberReadingPlace = () => saveReadingPlace(originalReadingPlace());
+    const rememberReadingPlace = () => {
+      clearTimeout(readingSaveTimer);
+      saveReadingPlace(originalReadingPlace());
+    };
     window.addEventListener('pagehide', rememberReadingPlace, { signal });
     const closeTranscript = () => {
       readingPlace = originalReadingPlace();
@@ -556,6 +561,10 @@
       if (!reading || readerViewport !== readerViewportSize() || readerScrollTop === prompt.scrollTop) return;
       readerScrollTop = prompt.scrollTop;
       readingPlace = getReadingPlace();
+      if (!placeBeforeFind) {
+        clearTimeout(readingSaveTimer);
+        readingSaveTimer = setTimeout(rememberReadingPlace, 350);
+      }
     }, { passive: true, signal });
     window.addEventListener('resize', () => {
       if (!reading || readerViewport === readerViewportSize()) return;
