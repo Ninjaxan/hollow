@@ -592,7 +592,13 @@
       }
       switchVideoSource(preferredQuality === 'small' ? smallerSource : fullSource);
     }, { signal });
-    toggle.addEventListener('click', togglePlayback, { signal });
+    toggle.addEventListener('click', () => {
+      if (pausedForResume && dialog.scrollTop > 0) {
+        dialog.scrollTop = 0;
+        dialog.focus({ preventScroll: true });
+      }
+      togglePlayback();
+    }, { signal });
     video.addEventListener('click', () => {
       if (!toggle.hidden && prompt.hidden) togglePlayback();
     }, { signal });
