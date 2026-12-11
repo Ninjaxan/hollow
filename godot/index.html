@@ -584,7 +584,11 @@ body {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		width: 100%;
 	}
-	#hollow-opening:not([data-reading]) [data-read] { grid-column: span 2; }
+	#hollow-opening:not([data-reading]) [data-read] {
+		grid-column: span 2;
+		white-space: normal;
+		text-wrap: balance;
+	}
 	#hollow-opening:not([data-reading]) button[data-skip] {
 		grid-column: -2 / -1;
 		padding-inline: 4px;
