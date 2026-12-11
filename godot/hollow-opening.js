@@ -556,6 +556,7 @@
         placeBeforeFind = null;
         findLine.textContent = 'Find line';
         findLine.setAttribute('aria-label', 'Find spoken line');
+        findLine.hidden = !transcript.querySelector('p[aria-current]');
         prompt.focus({ preventScroll: true });
         return;
       }
@@ -704,11 +705,12 @@
       if (reading) {
         const place = getReadingPlace();
         const line = currentLetterLine();
-        if (line !== transcript.querySelector('p[aria-current]')) {
-          clearCurrentLetterLine();
-          placeBeforeFind = null;
+        const previousLine = transcript.querySelector('p[aria-current]');
+        if (line !== previousLine) {
+          previousLine?.removeAttribute('aria-current');
+          previousLine?.removeAttribute('tabindex');
           line?.setAttribute('aria-current', 'true');
-          findLine.hidden = !line;
+          findLine.hidden = !line && !placeBeforeFind;
         }
         updateLetterReplay();
         restoreReadingPlace(place);
