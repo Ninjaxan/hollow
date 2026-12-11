@@ -689,17 +689,22 @@
     video.addEventListener('error', () => {
       if (videoRequested) offerRetry();
     }, { signal });
+    const finishPositionRestore = () => {
+      if (retryPosition === null) return;
+      retryPosition = null;
+      if (!video.paused && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) clearLoading();
+    };
     video.addEventListener('loadedmetadata', () => {
       if (!loadFailed && retryPosition !== null && Number.isFinite(video.duration)) {
         seekTo(retryPosition);
-        if (!seekInFlight) retryPosition = null;
+        if (!seekInFlight) finishPositionRestore();
       }
       updatePosition();
     }, { signal });
     video.addEventListener('durationchange', updatePosition, { signal });
     video.addEventListener('seeked', () => {
       if (loadFailed) return;
-      retryPosition = null;
+      finishPositionRestore();
       seekInFlight = false;
       const target = pendingSeek;
       pendingSeek = null;
@@ -720,7 +725,7 @@
     video.addEventListener('waiting', armTimeout, { signal });
     video.addEventListener('playing', () => {
       if (pausedForResume || loadFailed) return;
-      clearLoading();
+      if (retryPosition === null) clearLoading();
       prompt.hidden = true;
       toggle.hidden = false;
       toggle.textContent = 'Pause';
