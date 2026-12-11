@@ -688,6 +688,16 @@ body {
 		overscroll-behavior: contain;
 		touch-action: pan-y;
 	}
+	#hollow-opening[open]:not([data-reading]):has(> .opening-prompt[hidden]):has([data-captions]:not([hidden])[aria-pressed="true"]) {
+		grid-template-rows: minmax(64px, 1fr) auto auto;
+	}
+	#hollow-opening[open]:not([data-reading]):has(> .opening-prompt[hidden]):has([data-captions]:not([hidden])[aria-pressed="true"]) #opening-caption-line {
+		grid-row: 2;
+		white-space: normal;
+	}
+	#hollow-opening[open]:not([data-reading]):has(> .opening-prompt[hidden]):has([data-captions]:not([hidden])[aria-pressed="true"]) .opening-controls {
+		grid-row: 3;
+	}
 }
 @media (max-height: 320px) {
 	#hollow-opening[open]:not([data-reading]):is([data-video-paused], :has(> #opening-buffering:not([hidden]))) {
