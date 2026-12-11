@@ -288,9 +288,10 @@
         Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null);
     };
     const canSeek = () => !loadFailed && retryPosition === null && Number.isFinite(video.duration) && video.duration > 0;
+    const canReplayLine = () => canSeek() && !seekInFlight && pendingSeek === null && !video.seeking;
     const showPausedReplay = (completedCue = null) => {
       const cue = completedCue ?? cueByParagraph.get(currentLetterLine());
-      if (!cue || !canSeek()) {
+      if (!cue || !canReplayLine()) {
         clearLineReplay();
         return;
       }
@@ -562,7 +563,7 @@
 
     const updateLetterReplay = () => {
       const line = transcript.querySelector('p[aria-current]');
-      if (!line || !canSeek()) {
+      if (!line || !canReplayLine()) {
         replayLine.hidden = true;
         return;
       }
