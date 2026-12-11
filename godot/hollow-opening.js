@@ -702,7 +702,16 @@
       if (retryPosition === null) return;
       retryPosition = null;
       if (reading) {
+        const place = getReadingPlace();
+        const line = currentLetterLine();
+        if (line !== transcript.querySelector('p[aria-current]')) {
+          clearCurrentLetterLine();
+          placeBeforeFind = null;
+          line?.setAttribute('aria-current', 'true');
+          findLine.hidden = !line;
+        }
         updateLetterReplay();
+        restoreReadingPlace(place);
         showPausedReplay();
       }
       if (!video.paused && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) clearLoading();
