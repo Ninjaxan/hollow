@@ -495,8 +495,8 @@
     };
 
     const readerViewportSize = () => `${window.innerWidth}x${window.innerHeight}`;
-    const closeTranscript = (place) => {
-      if (place) readingPlace = place;
+    const closeTranscript = () => {
+      if (placeBeforeFind) readingPlace = placeBeforeFind;
       else if (readerViewport === readerViewportSize() && readerScrollTop !== prompt.scrollTop) readingPlace = getReadingPlace();
       placeBeforeFind = null;
       clearCurrentLetterLine();
@@ -596,7 +596,7 @@
     replayLine.addEventListener('click', () => {
       const cue = cueByParagraph.get(transcript.querySelector('p[aria-current]'));
       if (!reading || replayLine.hidden || !cue) return;
-      closeTranscript(placeBeforeFind ?? undefined);
+      closeTranscript();
       playLine(cue);
     }, { signal });
     replayAgain.addEventListener('click', () => {
