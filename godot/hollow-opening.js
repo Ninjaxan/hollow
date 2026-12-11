@@ -337,8 +337,12 @@
     const requestSeek = (seconds) => {
       if (position.disabled) return;
       clearLineReplay();
-      if (seekInFlight || video.seeking) pendingSeek = seconds;
-      else seekTo(seconds);
+      if (video.seeking) pendingSeek = seconds;
+      else {
+        pendingSeek = null;
+        seekInFlight = false;
+        seekTo(seconds);
+      }
       updatePosition();
     };
 
@@ -805,7 +809,7 @@
     }, { signal });
     video.addEventListener('durationchange', updatePosition, { signal });
     const finishSeek = () => {
-      if (loadFailed) return;
+      if (loadFailed || video.seeking) return;
       finishPositionRestore();
       seekInFlight = false;
       const target = pendingSeek;
@@ -815,7 +819,12 @@
       if (!seekInFlight && pausedForResume && !reading && prompt.hidden) showPausedReplay();
     };
     video.addEventListener('seeked', finishSeek, { signal });
-    video.addEventListener('timeupdate', updatePosition, { signal });
+    video.addEventListener('timeupdate', () => {
+      // A paused scrub can report its new position without emitting seeked or playing.
+      if (retryPosition === null && seekInFlight && !video.seeking
+        && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) finishSeek();
+      else updatePosition();
+    }, { signal });
     video.addEventListener('timeupdate', () => {
       const now = video.currentTime;
       if (lastTick !== null && !video.seeking && now > lastTick && now - lastTick < 1.5) letterPlayed += Math.max(0, Math.min(now, letterEnd) - lastTick);
@@ -828,9 +837,9 @@
     video.addEventListener('waiting', armTimeout, { signal });
     video.addEventListener('playing', () => {
       if (pausedForResume || loadFailed) return;
-      if (retryPosition !== null && seekInFlight && !video.seeking
+      if (seekInFlight && !video.seeking
         && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
-        && Math.abs(video.currentTime - seekTarget(retryPosition)) <= 0.15) finishSeek();
+        && (retryPosition === null || Math.abs(video.currentTime - seekTarget(retryPosition)) <= 0.15)) finishSeek();
       if (retryPosition === null) clearLoading();
       prompt.hidden = true;
       toggle.hidden = false;
