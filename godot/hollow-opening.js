@@ -537,6 +537,7 @@
       placeBeforeFind = null;
       clearCurrentLetterLine();
       reading = false;
+      rememberReadingPlace();
       transcript.open = false;
       transcript.hidden = true;
       if (loadFailed) {
