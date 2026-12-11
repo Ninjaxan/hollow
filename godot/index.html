@@ -134,12 +134,22 @@ body {
 	gap: 6px 12px;
 	margin-bottom: 9px;
 }
-#status-text { font: 20px/1.2 Georgia, serif; }
+#status-card .status-label { flex-wrap: nowrap; }
+#status-text {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font: 20px/1.2 Georgia, serif;
+}
 #status-percent {
+	flex: none;
+	min-inline-size: 4.5ch;
 	color: var(--paper);
 	font: 600 14px system-ui, sans-serif;
 	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
 }
+#status-percent:empty { display: none; }
 #status-progress {
 	display: block;
 	box-sizing: border-box;
@@ -882,7 +892,7 @@ const GODOT_THREADS_ENABLED = false;
 		if (preparingTitle) {
 			message = stalled ? 'The title screen is taking longer…' : 'Preparing the title screen…';
 		} else if (offline) {
-			message = 'Offline. Waiting to reconnect…';
+			message = 'Offline. Reconnect.';
 		}
 		if (statusText.textContent !== message) statusText.textContent = message;
 	}
