@@ -168,29 +168,24 @@ body {
 	font: 17px/1.35 Georgia, serif;
 }
 #status-error:focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
-#status-notice .status-actions { flex: none; }
-.status-actions { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; }
-.status-actions > :is(.status-retry, a) {
+#status-notice .status-retry { align-self: flex-start; flex: none; }
+.status-retry {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
 	min-height: 44px;
+	margin-top: 12px;
 	padding: 6px 12px;
-	border: 1px solid var(--rim);
-	background: #241a13;
+	border: 1px solid var(--brass);
+	background: #35271c;
 	color: inherit;
 	font: 600 14px system-ui, sans-serif;
 	text-align: center;
-}
-.status-actions .status-retry {
-	border-color: var(--brass);
-	background: #35271c;
 	cursor: pointer;
 }
-.status-actions a { text-underline-offset: 3px; }
-.status-actions > :is(.status-retry, a):hover { background: #493422; }
-.status-actions > :is(.status-retry, a):focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
+.status-retry:hover { background: #493422; }
+.status-retry:focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
 
 #hollow-opening {
 	--opening-side-inset: max(16px, env(safe-area-inset-left) + 12px, env(safe-area-inset-right) + 12px);
@@ -316,7 +311,7 @@ body {
 	cursor: pointer;
 }
 #hollow-opening button:hover { background: #30251c; }
-.status-actions > :is(.status-retry, a),
+.status-retry,
 #hollow-opening :is(button, summary, input) {
 	-webkit-tap-highlight-color: #d1a77438;
 }
@@ -597,8 +592,8 @@ body {
 	}
 	#status-wordmark { max-height: 22vh; }
 	#status-card { max-height: 58vh; }
-	#status:has(#status-stall-actions:not([hidden])) #status-wordmark { max-height: var(--stall-wordmark-height); }
-	#status-card:has(> #status-stall-actions:not([hidden])) { max-height: var(--stall-card-height); }
+	#status:has(#status-stall-retry:not([hidden])) #status-wordmark { max-height: var(--stall-wordmark-height); }
+	#status-card:has(> #status-stall-retry:not([hidden])) { max-height: var(--stall-card-height); }
 	#status:has(> #status-notice:not([hidden])) #status-wordmark { max-height: 20vh; }
 	#status-notice { max-height: 64vh; }
 	#status-error { font-size: 16px; line-height: 1.25; }
@@ -607,9 +602,9 @@ body {
 	#status-card, #status-notice { padding: 10px 12px; }
 	#status-text { font-size: 17px; }
 	#status .status-label { gap: 2px 8px; margin-bottom: 5px; }
-	#status .status-actions { margin-top: 7px; }
-	#status .status-actions > :is(.status-retry, a) {
-		flex-grow: 1;
+	#status .status-retry {
+		width: 100%;
+		margin-top: 7px;
 		padding-inline: 9px;
 		font-size: 13px;
 	}
@@ -785,18 +780,12 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			<div id="status-card" class="field-plate">
 				<div class="status-label"><span id="status-text" role="status">Loading Hollow…</span><span id="status-percent" aria-hidden="true"></span></div>
 				<progress id="status-progress" aria-label="Loading Hollow"></progress>
-				<div id="status-stall-actions" class="status-actions" hidden>
-					<button id="status-stall-retry" class="status-retry" type="button" aria-describedby="status-text">Try again</button>
-					<a href="../">Play classic Hollow</a>
-				</div>
+				<button id="status-stall-retry" class="status-retry" type="button" aria-describedby="status-text" hidden>Try again</button>
 				<noscript>Enable JavaScript to play Hollow.</noscript>
 			</div>
 			<div id="status-notice" class="field-plate" hidden>
 				<p id="status-error" role="alert" tabindex="0"></p>
-				<div class="status-actions">
-					<button id="status-retry" class="status-retry" type="button" aria-describedby="status-error" hidden>Try again</button>
-					<a href="../">Play classic Hollow</a>
-				</div>
+				<button id="status-retry" class="status-retry" type="button" aria-describedby="status-error" hidden>Try again</button>
 			</div>
 		</div>
 
@@ -859,7 +848,6 @@ const GODOT_THREADS_ENABLED = false;
 	const statusError = document.getElementById('status-error');
 	const retry = document.getElementById('status-retry');
 	const stallRetry = document.getElementById('status-stall-retry');
-	const stallActions = document.getElementById('status-stall-actions');
 
 	let initializing = true;
 	let statusMode = 'progress';
@@ -903,7 +891,7 @@ const GODOT_THREADS_ENABLED = false;
 		clearTimeout(stallTimer);
 		stallTimer = setTimeout(() => {
 			updateLoadingMessage(true);
-			stallActions.hidden = false;
+			stallRetry.hidden = false;
 		}, 20000);
 	}
 
@@ -1004,7 +992,7 @@ const GODOT_THREADS_ENABLED = false;
 				displayFailureNotice(err);
 			});
 		} else {
-			const missingMsg = 'Hollow needs browser features that aren’t available here.\n';
+			const missingMsg = 'Hollow can’t run in this browser. Try opening this page in another browser.\n\n';
 			displayFailureNotice(missingMsg + missing.join('\n'), true);
 		}
 	} else {
