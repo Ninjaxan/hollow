@@ -413,7 +413,7 @@
     };
 
     const armTimeout = () => {
-      if (pausedForResume || !prompt.hidden) return;
+      if (loadFailed || pausedForResume || !prompt.hidden) return;
       // Repeated waiting events must not postpone a retry within the same buffering stage.
       timeout ??= setTimeout(offerRetry, 15000);
       loadingTimer ??= setTimeout(() => {
@@ -760,7 +760,9 @@
         if (!event.repeat) togglePlayback();
       }
     }, { signal });
-    video.addEventListener('ended', () => finish(), { signal });
+    video.addEventListener('ended', () => {
+      if (!loadFailed) finish();
+    }, { signal });
     video.addEventListener('error', () => {
       if (videoRequested) offerRetry();
     }, { signal });
