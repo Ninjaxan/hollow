@@ -358,16 +358,24 @@ body {
 	padding: 8px 12px;
 	background: #16110f;
 }
+.opening-prompt:has(> [data-play]:not([hidden])) {
+	width: min(13rem, calc(100% - 2 * var(--opening-side-inset)));
+	padding: 10px;
+	border: 1px solid #8d6a44;
+	border-radius: 12px 12px 4px 4px;
+	background: #211914;
+	touch-action: pan-y;
+}
+#hollow-opening #opening-load-message[hidden] + [data-play] {
+	width: 100%;
+	font-size: 16px;
+}
 #hollow-opening:has(.opening-prompt:not([hidden]) > #opening-load-message:not([hidden])) .opening-prompt {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
 	width: min(26rem, calc(100% - 2 * var(--opening-side-inset)));
 	padding: 16px;
-	border: 1px solid #8d6a44;
-	border-radius: 12px 12px 4px 4px;
-	background: #211914;
-	touch-action: pan-y;
 }
 #hollow-opening:has(.opening-prompt:not([hidden]) > #opening-load-message:not([hidden])) #opening-load-message {
 	flex-basis: 100%;
