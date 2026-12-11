@@ -599,6 +599,15 @@ body {
 	#status-wordmark { width: min(250px, 80vw); }
 }
 @media (orientation: landscape) and (max-height: 240px) {
+	#hollow-opening:has(.opening-prompt:not([hidden]) > #opening-load-message:not([hidden])) .opening-prompt {
+		max-height: calc(100% - 8px);
+		padding: 8px;
+		gap: 6px;
+	}
+	#hollow-opening:has(.opening-prompt:not([hidden]) > #opening-load-message:not([hidden])) #opening-load-message {
+		padding-bottom: 5px;
+		font-size: 16px;
+	}
 	#status {
 		--stall-wordmark-height: 18vh;
 		--stall-card-height: calc(100vh - max(12px, env(safe-area-inset-top))
