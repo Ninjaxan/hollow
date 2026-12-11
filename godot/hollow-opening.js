@@ -56,6 +56,29 @@
       prompt.scrollTop += bounds.top + progress * bounds.height - prompt.getBoundingClientRect().top;
     }
   };
+  const readingPlaceKey = 'hollow-opening-reading-place';
+  const readSavedPlace = () => {
+    try {
+      const { scrollTop, lineStart, progress } = JSON.parse(sessionStorage.getItem(readingPlaceKey)) ?? {};
+      if (!Number.isFinite(scrollTop) || scrollTop < 0) return null;
+      const paragraph = Number.isFinite(progress) && letterParagraphs.find(line => line.dataset.start === lineStart);
+      return { scrollTop, paragraph, progress };
+    } catch {
+      return null;
+    }
+  };
+  const saveReadingPlace = (place) => {
+    try {
+      if (!place) sessionStorage.removeItem(readingPlaceKey);
+      else sessionStorage.setItem(readingPlaceKey, JSON.stringify({
+        scrollTop: place.scrollTop,
+        lineStart: place.paragraph?.dataset.start,
+        progress: place.progress,
+      }));
+    } catch {
+      // The letter still remembers the current reading place when storage is blocked.
+    }
+  };
   const cueByParagraph = new Map();
   const captionByCue = new Map();
   for (const paragraph of letterParagraphs) {
@@ -238,7 +261,7 @@
     let loadFailed = false;
     let source = preferSmallerOpening() ? smallerSource : fullSource;
     let reading = false;
-    let readingPlace = null;
+    let readingPlace = readSavedPlace();
     let readerViewport;
     let readerScrollTop;
     let placeBeforeFind = null;
@@ -334,6 +357,7 @@
         window.hollowLetterHeard = reading || letterPlayed >= letterEnd * 0.8;
       }
       events.abort();
+      saveReadingPlace(null);
       clearLoading();
       clearLineReplay();
       clearCurrentLetterLine();
@@ -495,9 +519,14 @@
     };
 
     const readerViewportSize = () => `${window.innerWidth}x${window.innerHeight}`;
+    const originalReadingPlace = () => {
+      if (placeBeforeFind) return placeBeforeFind;
+      if (reading && readerViewport === readerViewportSize() && readerScrollTop !== prompt.scrollTop) return getReadingPlace();
+      return readingPlace;
+    };
+    window.addEventListener('pagehide', () => saveReadingPlace(originalReadingPlace()), { signal });
     const closeTranscript = () => {
-      if (placeBeforeFind) readingPlace = placeBeforeFind;
-      else if (readerViewport === readerViewportSize() && readerScrollTop !== prompt.scrollTop) readingPlace = getReadingPlace();
+      readingPlace = originalReadingPlace();
       placeBeforeFind = null;
       clearCurrentLetterLine();
       reading = false;
