@@ -353,7 +353,7 @@
       buffering.hidden = true;
     };
 
-    const finish = () => {
+    const finish = (keepBookmark = false) => {
       if (signal.aborted) return;
       // 12-06: tell the house whether Mara's letter was heard, so it doesn't open the same letter again.
       if (!replay) {
@@ -361,7 +361,7 @@
       }
       events.abort();
       clearTimeout(readingSaveTimer);
-      saveReadingPlace(bookmarkKey, null);
+      saveReadingPlace(bookmarkKey, keepBookmark ? originalReadingPlace() : null);
       clearLoading();
       clearLineReplay();
       clearCurrentLetterLine();
@@ -650,7 +650,7 @@
       rememberReadingPlace();
       if (!pausedForResume && prompt.hidden && !video.ended) pausePlayback();
     }, { signal });
-    skip.addEventListener('click', finish, { signal });
+    skip.addEventListener('click', () => finish(replay), { signal });
     play.addEventListener('click', () => {
       focusVideoView();
       start();
@@ -712,7 +712,7 @@
     }, { signal });
     const escapeOpening = () => {
       if (reading && videoRequested) closeTranscript();
-      else if (replay) finish();
+      else if (replay) finish(true);
       else if (!pausedForResume && prompt.hidden && !video.ended) {
         pausePlayback();
         toggle.focus({ preventScroll: true });
@@ -760,7 +760,7 @@
         if (!event.repeat) togglePlayback();
       }
     }, { signal });
-    video.addEventListener('ended', finish, { signal });
+    video.addEventListener('ended', () => finish(), { signal });
     video.addEventListener('error', () => {
       if (videoRequested) offerRetry();
     }, { signal });
