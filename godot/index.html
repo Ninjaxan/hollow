@@ -146,13 +146,24 @@ body {
 #status-progress::-webkit-progress-value { border-radius: 4px; background: var(--brass); }
 #status-progress::-moz-progress-bar { border-radius: 4px; background: var(--brass); }
 #status-notice {
+	display: flex;
+	flex-direction: column;
 	max-height: 58vh;
 	overflow: auto;
 	touch-action: pan-y;
+	overscroll-behavior: contain;
 	overflow-wrap: anywhere;
-	font: 15px/1.45 system-ui, sans-serif;
 }
-#status-error { margin: 0; white-space: pre-line; }
+#status-error {
+	min-height: 0;
+	margin: 0;
+	padding-inline-end: 4px;
+	overflow: auto;
+	white-space: pre-line;
+	font: 17px/1.35 Georgia, serif;
+}
+#status-error:focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
+#status-notice .status-actions { flex: none; }
 .status-actions { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; }
 .status-actions > :is(.status-retry, a) {
 	display: inline-flex;
@@ -594,7 +605,10 @@ body {
 }
 @media (orientation: landscape) and (max-height: 240px) {
 	#status-wordmark { max-height: 22vh; }
-	#status-card, #status-notice { max-height: 58vh; }
+	#status-card { max-height: 58vh; }
+	#status:has(> #status-notice:not([hidden])) #status-wordmark { max-height: 20vh; }
+	#status-notice { max-height: 64vh; }
+	#status-error { font-size: 16px; line-height: 1.25; }
 }
 @media (max-height: 420px) {
 	#status-card, #status-notice { padding: 10px 12px; }
@@ -737,7 +751,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 				<noscript>Enable JavaScript to play Hollow.</noscript>
 			</div>
 			<div id="status-notice" class="field-plate" hidden>
-				<p id="status-error" role="alert"></p>
+				<p id="status-error" role="alert" tabindex="0"></p>
 				<div class="status-actions">
 					<button id="status-retry" class="status-retry" type="button" aria-describedby="status-error" hidden>Try again</button>
 					<a href="../">Play classic Hollow</a>
