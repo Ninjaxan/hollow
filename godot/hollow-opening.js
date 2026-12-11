@@ -514,8 +514,9 @@
       let label = 'Back to video';
       if (loadFailed) label = 'Back to retry';
       else if (!videoRequested) label = 'Watch video';
-      read.textContent = reading ? label : 'Letter';
-      const readLabel = reading ? label : 'Read Mara’s letter';
+      const resumeLetter = replay && readingPlace?.scrollTop > 0;
+      read.textContent = reading ? label : resumeLetter ? 'Resume letter' : 'Letter';
+      const readLabel = reading ? label : resumeLetter ? 'Resume Mara’s letter' : 'Read Mara’s letter';
       read.setAttribute('aria-label', readLabel);
       read.title = `${readLabel} (Alt+L)`;
       if (replay) skip.textContent = 'Back to title';
