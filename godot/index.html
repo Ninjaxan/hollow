@@ -498,19 +498,28 @@ body {
 	place-self: stretch center;
 	max-height: none;
 	padding: max(8px, env(safe-area-inset-top)) 4px 8px;
+	scrollbar-color: #9c784e #16110f;
 	touch-action: pan-y;
 }
 #hollow-opening[data-reading] #opening-transcript { margin-top: 0; }
+#hollow-opening[data-reading] #opening-transcript summary {
+	color: #f3dcb2;
+	font-size: clamp(19px, 2.4vw, 23px);
+}
 #hollow-opening [data-letter-size] { display: none; }
 #hollow-opening[data-reading] [data-letter-size] { display: block; }
 #hollow-opening[data-reading] .opening-letter {
 	padding: 14px 16px 16px;
-	border-top: 1px solid #947548;
+	border-block: 1px solid #a07b50;
 	border-radius: 0 0 2px 2px;
-	background: linear-gradient(#dec7a0, #d0b58d);
-	color: #2c2118;
+	background: linear-gradient(#ead6af, #dcc29a);
+	color: #292017;
 	font-size: clamp(17px, 2.1vw, 21px);
 	line-height: 1.55;
+}
+#hollow-opening[data-reading] .opening-letter ::selection {
+	background: #5b3d25;
+	color: #fff3de;
 }
 #hollow-opening[data-reading] .opening-letter p > strong {
 	display: block;
@@ -519,20 +528,26 @@ body {
 	font: 700 max(13px, 0.68em)/1.25 system-ui, sans-serif;
 }
 #hollow-opening[data-reading] .opening-letter p[aria-current="true"] {
-	border-radius: 2px;
-	background: #c7a77a;
-	box-shadow: 0 0 0 3px #c7a77a;
+	margin-inline: -8px;
+	padding-inline: 8px;
+	border-radius: 0 3px 3px 0;
+	background: #d1ad7b;
 }
 #hollow-opening[data-reading] .opening-letter p[aria-current="true"]::before {
-	width: 3px;
-	background: #674326;
+	inset-block: 1px;
+	inset-inline-start: 0;
+	width: 1px;
+	background: #633f28;
 }
 #hollow-opening[data-reading] .opening-letter [data-replay-line] {
-	border-color: #5b3d25;
-	background: #5b3d25;
-	color: #fff1da;
+	margin-block: 4px 8px;
+	padding-inline: 11px;
+	border: 1px solid #896442;
+	border-radius: 4px;
+	background: #f4e1bd;
+	color: #482b18;
 }
-#hollow-opening[data-reading] .opening-letter [data-replay-line]:hover { background: #704e2f; }
+#hollow-opening[data-reading] .opening-letter [data-replay-line]:hover { background: #e6c99b; }
 #hollow-opening[data-reading] .opening-letter :is([data-replay-line], p[aria-current]):focus-visible {
 	outline-color: #5d3b24;
 	outline-offset: 3px;
@@ -787,7 +802,6 @@ body {
 	#hollow-opening[data-reading] .opening-letter { background: #f3dfb8; color: #1b130d; }
 	#hollow-opening[data-reading] .opening-letter p[aria-current="true"] {
 		background: #e1b57b;
-		box-shadow: 0 0 0 3px #e1b57b;
 	}
 }
 @media (forced-colors: active) {
