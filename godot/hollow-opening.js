@@ -7,6 +7,7 @@
   const prompt = dialog.querySelector('.opening-prompt');
   const loadMessage = dialog.querySelector('#opening-load-message');
   const buffering = dialog.querySelector('#opening-buffering');
+  const bufferMessage = buffering.querySelector('[role="status"]');
   const bufferSmaller = buffering.querySelector('[data-buffer-smaller]');
   const pausedQuality = dialog.querySelector('[data-paused-quality]');
   const transcript = dialog.querySelector('#opening-transcript');
@@ -419,6 +420,7 @@
         timeout = setTimeout(offerRetry, 15000);
       }
       loadingTimer ??= setTimeout(() => {
+        bufferMessage.textContent = retryPosition > 0 ? 'Finding your place…' : 'Loading video…';
         bufferSmaller.hidden = source === smallerSource;
         buffering.hidden = false;
       }, 400);
