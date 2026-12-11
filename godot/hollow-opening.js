@@ -316,6 +316,7 @@
 
     const clearLoading = () => {
       clearTimeout(timeout);
+      timeout = undefined;
       clearTimeout(loadingTimer);
       loadingTimer = undefined;
       buffering.hidden = true;
@@ -379,8 +380,11 @@
 
     const armTimeout = () => {
       if (pausedForResume || !prompt.hidden) return;
-      clearTimeout(timeout);
-      timeout = setTimeout(offerRetry, 15000);
+      // Repeated waiting events must not postpone a saved-position retry.
+      if (retryPosition === null || timeout === undefined) {
+        clearTimeout(timeout);
+        timeout = setTimeout(offerRetry, 15000);
+      }
       loadingTimer ??= setTimeout(() => {
         bufferSmaller.hidden = source === smallerSource;
         buffering.hidden = false;
