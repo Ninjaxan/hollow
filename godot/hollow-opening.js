@@ -414,11 +414,8 @@
 
     const armTimeout = () => {
       if (pausedForResume || !prompt.hidden) return;
-      // Repeated waiting events must not postpone a saved-position retry.
-      if (retryPosition === null || timeout === undefined) {
-        clearTimeout(timeout);
-        timeout = setTimeout(offerRetry, 15000);
-      }
+      // Repeated waiting events must not postpone a retry within the same buffering stage.
+      timeout ??= setTimeout(offerRetry, 15000);
       loadingTimer ??= setTimeout(() => {
         bufferMessage.textContent = retryPosition > 0 ? 'Finding your place…' : 'Loading video…';
         bufferSmaller.hidden = source === smallerSource;
@@ -788,6 +785,8 @@
       if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) clearLoading();
       else {
         if (!buffering.hidden) bufferMessage.textContent = 'Loading video…';
+        clearTimeout(timeout);
+        timeout = undefined;
         armTimeout();
       }
     };
