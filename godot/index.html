@@ -524,6 +524,15 @@ body {
 #hollow-opening[data-large-letter] .opening-letter {
 	font-size: clamp(22px, 2.8vw, 28px);
 }
+@media (min-aspect-ratio: 12 / 5) {
+	#status {
+		background-color: #10191f;
+		background-image: linear-gradient(to right, transparent 66%, #10191f), url("hollow-loading.webp?v=3");
+		background-position: left center, left 45%;
+		background-repeat: no-repeat;
+		background-size: min(100%, calc(108vh * 1344 / 752)) 100%, auto 108%;
+	}
+}
 @media (orientation: portrait) {
 	#status {
 		background: #05070b url("hollow-loading-tall.webp?v=3") top center / cover no-repeat;
