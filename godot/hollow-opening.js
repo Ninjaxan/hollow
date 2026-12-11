@@ -61,8 +61,9 @@
     try {
       const { scrollTop, lineStart, progress } = JSON.parse(sessionStorage.getItem(readingPlaceKey)) ?? {};
       if (!Number.isFinite(scrollTop) || scrollTop < 0) return null;
-      const paragraph = Number.isFinite(progress) && letterParagraphs.find(line => line.dataset.start === lineStart);
-      return { scrollTop, paragraph, progress };
+      if (scrollTop === 0 && lineStart === undefined) return { scrollTop };
+      const paragraph = letterParagraphs.find(line => line.dataset.start === lineStart);
+      return paragraph && Number.isFinite(progress) && progress < 1 ? { scrollTop, paragraph, progress } : null;
     } catch {
       return null;
     }
