@@ -300,6 +300,10 @@ body {
 	cursor: pointer;
 }
 #hollow-opening button:hover { background: #30251c; }
+.status-actions > :is(.status-retry, a),
+#hollow-opening :is(button, summary, input) {
+	-webkit-tap-highlight-color: #d1a77438;
+}
 #hollow-opening :is(button, summary, input, p[aria-current]):focus-visible { outline: 2px solid #f0ca8f; outline-offset: 2px; }
 #hollow-opening button[aria-pressed="true"] { border-color: #836745; background: #35271c; }
 #hollow-opening :is([data-captions], [data-caption-size], [data-mute], [data-speed]) {
@@ -489,7 +493,10 @@ body {
 	color: #fff1da;
 }
 #hollow-opening[data-reading] .opening-letter [data-replay-line]:hover { background: #704e2f; }
-#hollow-opening[data-reading] .opening-letter [data-replay-line]:focus-visible { outline-color: #5d3b24; }
+#hollow-opening[data-reading] .opening-letter :is([data-replay-line], p[aria-current]):focus-visible {
+	outline-color: #5d3b24;
+	outline-offset: 3px;
+}
 #hollow-opening[data-large-letter] .opening-letter {
 	font-size: clamp(22px, 2.8vw, 28px);
 }
