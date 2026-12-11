@@ -239,6 +239,8 @@
     let source = preferSmallerOpening() ? smallerSource : fullSource;
     let reading = false;
     let readingPlace = null;
+    let readerViewport;
+    let readerScrollTop;
     let placeBeforeFind = null;
     let videoRequested = false;
     let playRequest;
@@ -517,6 +519,19 @@
       replayLine.hidden = false;
     };
 
+    const readerViewportSize = () => `${window.innerWidth}x${window.innerHeight}`;
+    prompt.addEventListener('scroll', () => {
+      if (!reading || readerViewport !== readerViewportSize() || readerScrollTop === prompt.scrollTop) return;
+      readerScrollTop = prompt.scrollTop;
+      readingPlace = getReadingPlace();
+    }, { passive: true, signal });
+    window.addEventListener('resize', () => {
+      if (!reading || readerViewport === readerViewportSize()) return;
+      readerViewport = readerViewportSize();
+      if (readingPlace) restoreReadingPlace(readingPlace);
+      readerScrollTop = prompt.scrollTop;
+    }, { signal });
+
     const openTranscript = () => {
       pausePlayback();
       reading = true;
@@ -541,6 +556,9 @@
       }
       const focusTarget = prompt.scrollTop > 0 ? prompt : transcript.querySelector('summary');
       focusTarget.focus({ preventScroll: true });
+      readerViewport = readerViewportSize();
+      readerScrollTop = prompt.scrollTop;
+      readingPlace = getReadingPlace();
     };
 
     const toggleLetter = () => {
