@@ -593,6 +593,12 @@ body {
 	#hollow-opening:has(.opening-prompt:not([hidden]) > #opening-load-message:not([hidden])) .opening-actions { display: flex; }
 	#hollow-opening:has(.opening-prompt:not([hidden]) > #opening-load-message:not([hidden])) :is([data-read], [data-skip]) { flex: 1; }
 }
+@media (max-width: 320px) {
+	#hollow-opening:not([data-reading]) .opening-actions :is([data-toggle], [data-mute]) {
+		padding-inline: 2px;
+		font-size: 13px;
+	}
+}
 @media (max-width: 380px) and (max-height: 460px) and (orientation: landscape) {
 	#status { grid-template-columns: minmax(0, 1fr); }
 	#status-wordmark, #status-card, #status-notice { grid-column: 1; }
