@@ -590,8 +590,15 @@ body {
 	#status-wordmark { width: min(250px, 80vw); }
 }
 @media (orientation: landscape) and (max-height: 240px) {
+	#status {
+		--stall-wordmark-height: 18vh;
+		--stall-card-height: calc(100vh - max(12px, env(safe-area-inset-top))
+			- max(12px, env(safe-area-inset-bottom)) - clamp(6px, 2vh, 16px) - var(--stall-wordmark-height));
+	}
 	#status-wordmark { max-height: 22vh; }
 	#status-card { max-height: 58vh; }
+	#status:has(#status-stall-actions:not([hidden])) #status-wordmark { max-height: var(--stall-wordmark-height); }
+	#status-card:has(> #status-stall-actions:not([hidden])) { max-height: var(--stall-card-height); }
 	#status:has(> #status-notice:not([hidden])) #status-wordmark { max-height: 20vh; }
 	#status-notice { max-height: 64vh; }
 	#status-error { font-size: 16px; line-height: 1.25; }
