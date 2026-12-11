@@ -577,12 +577,12 @@
     }, { signal });
     skip.addEventListener('click', finish, { signal });
     play.addEventListener('click', () => {
-      dialog.focus({ preventScroll: true });
+      focusVideoView();
       start();
     }, { signal });
     const switchVideoSource = (nextSource) => {
       source = nextSource;
-      dialog.focus({ preventScroll: true });
+      focusVideoView();
       start();
     };
     const startSmaller = () => switchVideoSource(smallerSource);
