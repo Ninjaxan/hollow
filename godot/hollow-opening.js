@@ -495,6 +495,9 @@
       toggle.hidden = false;
       toggle.textContent = 'Resume';
       dialog.setAttribute('data-video-paused', '');
+      if (dialog.scrollTop > 0 && matchMedia('(orientation: landscape) and (max-width: 480px) and (max-height: 240px)').matches) {
+        dialog.scrollTop = 0;
+      }
       pausedQuality.hidden = !videoRequested;
       pausedQuality.textContent = source === smallerSource ? 'Full quality' : 'Smaller video';
       pausedQuality.title = source === smallerSource ? 'Resume with full-quality video' : 'Resume with a smaller video';
