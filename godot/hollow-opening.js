@@ -325,9 +325,10 @@
       showTime(elapsed, duration);
     };
 
+    // Leave a frame at the end so seeking while paused cannot finish the intro.
+    const seekTarget = seconds => Math.min(seconds, Math.max(0, video.duration - 0.1));
     const seekTo = (seconds) => {
-      // Leave a frame at the end so seeking while paused cannot finish the intro.
-      const target = Math.min(seconds, Math.max(0, video.duration - 0.1));
+      const target = seekTarget(seconds);
       if (Math.abs(video.currentTime - target) < 0.001) return;
       seekInFlight = true;
       video.currentTime = target;
@@ -803,7 +804,7 @@
       updatePosition();
     }, { signal });
     video.addEventListener('durationchange', updatePosition, { signal });
-    video.addEventListener('seeked', () => {
+    const finishSeek = () => {
       if (loadFailed) return;
       finishPositionRestore();
       seekInFlight = false;
@@ -812,7 +813,8 @@
       if (target !== null) seekTo(target);
       updatePosition();
       if (!seekInFlight && pausedForResume && !reading && prompt.hidden) showPausedReplay();
-    }, { signal });
+    };
+    video.addEventListener('seeked', finishSeek, { signal });
     video.addEventListener('timeupdate', updatePosition, { signal });
     video.addEventListener('timeupdate', () => {
       const now = video.currentTime;
@@ -826,6 +828,9 @@
     video.addEventListener('waiting', armTimeout, { signal });
     video.addEventListener('playing', () => {
       if (pausedForResume || loadFailed) return;
+      if (retryPosition !== null && seekInFlight && !video.seeking
+        && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
+        && Math.abs(video.currentTime - seekTarget(retryPosition)) <= 0.15) finishSeek();
       if (retryPosition === null) clearLoading();
       prompt.hidden = true;
       toggle.hidden = false;
