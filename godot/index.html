@@ -778,7 +778,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 		<div id="status">
 			<img id="status-wordmark" src="hollow-wordmark-splinter.webp" alt="Hollow">
 			<div id="status-card" class="field-plate">
-				<div class="status-label"><span id="status-text" role="status">Loading Hollow…</span><span id="status-percent" aria-hidden="true"></span></div>
+				<div class="status-label"><span id="status-text" role="status" tabindex="-1">Loading Hollow…</span><span id="status-percent" aria-hidden="true"></span></div>
 				<progress id="status-progress" aria-label="Loading Hollow"></progress>
 				<button id="status-stall-retry" class="status-retry" type="button" aria-describedby="status-text" hidden>Try again</button>
 				<noscript>Enable JavaScript to play Hollow.</noscript>
@@ -1006,6 +1006,10 @@ const GODOT_THREADS_ENABLED = false;
 					preparingTitle = complete;
 					watchForStall();
 					updateLoadingMessage();
+					if (!stallRetry.hidden) {
+						if (document.activeElement === stallRetry) statusText.focus({ preventScroll: true });
+						stallRetry.hidden = true;
+					}
 				}
 				if (current > 0 && total > 0 && !complete) {
 					statusProgress.max = total;
