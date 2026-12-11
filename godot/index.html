@@ -754,6 +754,11 @@ body {
 		grid-row: 3;
 	}
 }
+@media (orientation: landscape) and (max-width: 360px) and (max-height: 240px) {
+	#hollow-opening[open][data-large-letter]:not([data-reading]):has(> .opening-prompt[hidden]):has([data-captions]:not([hidden])[aria-pressed="true"]) {
+		grid-template-rows: minmax(64px, 1fr) minmax(100px, auto) auto;
+	}
+}
 @media (prefers-contrast: more) {
 	#status, .scene-transition {
 		--paper: #fff8eb;
