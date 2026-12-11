@@ -494,8 +494,10 @@
       else skip.textContent = reading ? 'Enter house' : 'Skip intro';
     };
 
-    const closeTranscript = (place = getReadingPlace()) => {
-      readingPlace = place;
+    const readerViewportSize = () => `${window.innerWidth}x${window.innerHeight}`;
+    const closeTranscript = (place) => {
+      if (place) readingPlace = place;
+      else if (readerViewport === readerViewportSize() && readerScrollTop !== prompt.scrollTop) readingPlace = getReadingPlace();
       placeBeforeFind = null;
       clearCurrentLetterLine();
       reading = false;
@@ -519,7 +521,6 @@
       replayLine.hidden = false;
     };
 
-    const readerViewportSize = () => `${window.innerWidth}x${window.innerHeight}`;
     prompt.addEventListener('scroll', () => {
       if (!reading || readerViewport !== readerViewportSize() || readerScrollTop === prompt.scrollTop) return;
       readerScrollTop = prompt.scrollTop;
@@ -558,7 +559,7 @@
       focusTarget.focus({ preventScroll: true });
       readerViewport = readerViewportSize();
       readerScrollTop = prompt.scrollTop;
-      readingPlace = getReadingPlace();
+      readingPlace ??= getReadingPlace();
     };
 
     const toggleLetter = () => {
