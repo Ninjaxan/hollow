@@ -601,9 +601,17 @@ body {
 }
 @media (max-width: 320px) {
 	#hollow-opening[data-reading] .opening-letter { padding-inline: 12px; }
+	#hollow-opening:not([data-reading]) .opening-actions { container-type: inline-size; }
 	#hollow-opening:not([data-reading]) .opening-actions :is([data-toggle], [data-mute]) {
 		padding-inline: 2px;
 		font-size: 13px;
+	}
+}
+@container (max-width: 210px) {
+	#hollow-opening:not([data-reading]) .opening-actions :is([data-toggle], [data-mute]) {
+		padding-inline: 0;
+		font-size: 12px;
+		letter-spacing: -0.2px;
 	}
 }
 @media (max-width: 380px) and (max-height: 460px) and (orientation: landscape) {
