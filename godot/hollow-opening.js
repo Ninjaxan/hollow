@@ -57,9 +57,9 @@
     }
   };
   const readingPlaceKey = 'hollow-opening-reading-place';
-  const readSavedPlace = () => {
+  const readSavedPlace = (key) => {
     try {
-      const { scrollTop, lineStart, progress } = JSON.parse(sessionStorage.getItem(readingPlaceKey)) ?? {};
+      const { scrollTop, lineStart, progress } = JSON.parse(sessionStorage.getItem(key)) ?? {};
       if (!Number.isFinite(scrollTop) || scrollTop < 0) return null;
       if (scrollTop === 0 && lineStart === undefined) return { scrollTop };
       const paragraph = letterParagraphs.find(line => line.dataset.start === lineStart);
@@ -68,10 +68,10 @@
       return null;
     }
   };
-  const saveReadingPlace = (place) => {
+  const saveReadingPlace = (key, place) => {
     try {
-      if (!place) sessionStorage.removeItem(readingPlaceKey);
-      else sessionStorage.setItem(readingPlaceKey, JSON.stringify({
+      if (!place) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, JSON.stringify({
         scrollTop: place.scrollTop,
         lineStart: place.paragraph?.dataset.start,
         progress: place.progress,
@@ -262,7 +262,8 @@
     let loadFailed = false;
     let source = preferSmallerOpening() ? smallerSource : fullSource;
     let reading = false;
-    let readingPlace = readSavedPlace();
+    const bookmarkKey = replay ? `${readingPlaceKey}-replay` : readingPlaceKey;
+    let readingPlace = readSavedPlace(bookmarkKey);
     let readingSaveTimer;
     let readerViewport;
     let readerScrollTop;
@@ -360,7 +361,7 @@
       }
       events.abort();
       clearTimeout(readingSaveTimer);
-      saveReadingPlace(null);
+      saveReadingPlace(bookmarkKey, null);
       clearLoading();
       clearLineReplay();
       clearCurrentLetterLine();
@@ -529,7 +530,7 @@
     };
     const rememberReadingPlace = () => {
       clearTimeout(readingSaveTimer);
-      saveReadingPlace(originalReadingPlace());
+      saveReadingPlace(bookmarkKey, originalReadingPlace());
     };
     window.addEventListener('pagehide', rememberReadingPlace, { signal });
     const closeTranscript = () => {
