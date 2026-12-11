@@ -694,6 +694,26 @@ body {
 	:is(#opening-buffering, #opening-paused) { gap: 4px; }
 	#hollow-opening :is(#opening-buffering, #opening-paused) button { padding-inline: 7px; }
 }
+@media (orientation: landscape) and (max-height: 240px) {
+	#hollow-opening[open][data-large-letter]:not([data-reading]):has([data-captions]:not([hidden])[aria-pressed="true"]) {
+		grid-template-rows: minmax(64px, 1fr) auto auto;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		touch-action: pan-y;
+	}
+	#hollow-opening[open][data-large-letter]:not([data-reading]):has([data-captions]:not([hidden])[aria-pressed="true"]) video {
+		position: absolute;
+		grid-area: 1 / 1 / 2 / 2;
+		inset: 0;
+	}
+	#hollow-opening[open][data-large-letter]:not([data-reading]):has([data-captions]:not([hidden])[aria-pressed="true"]) #opening-caption-line {
+		grid-row: 2;
+		white-space: normal;
+	}
+	#hollow-opening[open][data-large-letter]:not([data-reading]):has([data-captions]:not([hidden])[aria-pressed="true"]) .opening-controls {
+		grid-row: 3;
+	}
+}
 @media (prefers-contrast: more) {
 	#status, .scene-transition {
 		--paper: #fff8eb;
