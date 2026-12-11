@@ -663,6 +663,20 @@ body {
 	#hollow-opening :is(#opening-buffering, #opening-paused) button { padding-inline: 7px; }
 }
 @media (prefers-contrast: more) {
+	#status, .scene-transition {
+		--paper: #fff8eb;
+		--brass: #f0c78a;
+		--wood: #17100d;
+		--rim: #d1a774;
+	}
+	.scene-transition .field-plate {
+		border-color: var(--rim);
+		background: var(--wood);
+	}
+	#status-progress { border-color: var(--rim); }
+	#status-progress:indeterminate {
+		background: repeating-linear-gradient(135deg, #30231a 0 5px, #876341 5px 9px);
+	}
 	#opening-caption-line {
 		border-top-color: #e4c28d;
 		background: #0b0909;
