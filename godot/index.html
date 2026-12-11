@@ -690,6 +690,26 @@ body {
 		box-shadow: 0 0 0 3px #e1b57b;
 	}
 }
+@media (forced-colors: active) {
+	#status-progress {
+		forced-color-adjust: none;
+		--brass: Highlight;
+		background: Canvas;
+		border-color: CanvasText;
+	}
+	#status-progress:indeterminate {
+		background: Canvas;
+		border-style: dashed;
+	}
+	#hollow-opening button[aria-pressed="true"] {
+		text-decoration: underline 2px;
+		text-underline-offset: 3px;
+	}
+	#hollow-opening[data-reading] .opening-letter p[aria-current="true"]:not(:focus-visible) {
+		outline: 1px solid CanvasText;
+		outline-offset: 2px;
+	}
+}
 		</style>
 		<noscript><style>#status-card .status-label, #status-progress { display: none; }</style></noscript>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="hollow-orchard-search.icon.png" />
