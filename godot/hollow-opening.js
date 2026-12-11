@@ -761,7 +761,7 @@
       }
     }, { signal });
     video.addEventListener('ended', () => {
-      if (!loadFailed) finish();
+      if (!loadFailed && retryPosition === null && video.ended) finish();
     }, { signal });
     video.addEventListener('error', () => {
       if (videoRequested) offerRetry();
