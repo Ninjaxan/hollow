@@ -57,10 +57,20 @@
     }
   };
   const cueByParagraph = new Map();
+  const captionByCue = new Map();
   for (const paragraph of letterParagraphs) {
     const text = paragraph.textContent.split('\n').map(line => line.trim()).join('\n');
     const cue = new VTTCue(Number(paragraph.dataset.start), Number(paragraph.dataset.end), text);
     cueByParagraph.set(paragraph, cue);
+    const caption = cue.getCueAsHTML().textContent;
+    const speaker = paragraph.querySelector('strong')?.textContent.trim();
+    if (speaker && caption.startsWith(speaker)) {
+      const label = document.createElement('strong');
+      label.textContent = speaker;
+      captionByCue.set(cue, [label, caption.slice(speaker.length)]);
+    } else {
+      captionByCue.set(cue, [caption]);
+    }
     track.addCue(cue);
   }
   const canvas = document.querySelector('#canvas');
@@ -117,9 +127,15 @@
   let pausedCaptionCue = null;
   const renderCaptions = () => {
     const cues = pausedCaptionCue && track.mode !== 'disabled' ? [pausedCaptionCue] : track.activeCues;
-    const text = cues ? Array.from(cues, cue => cue.getCueAsHTML().textContent).join('\n') : '';
-    captionLine.textContent = text;
-    captionLine.hidden = text === '';
+    const content = [];
+    for (const cue of Array.from(cues ?? [])) {
+      const parts = captionByCue.get(cue);
+      if (!parts || !parts[0]) continue;
+      if (content.length > 0) content.push('\n');
+      content.push(...parts);
+    }
+    captionLine.replaceChildren(...content);
+    captionLine.hidden = content.length === 0;
   };
   track.addEventListener('cuechange', renderCaptions);
   const setCaptions = (enabled) => {

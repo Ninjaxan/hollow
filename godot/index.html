@@ -221,6 +221,11 @@ body {
 	pointer-events: none;
 }
 .opening-prompt:not([hidden]) ~ #opening-caption-line { display: none; }
+#opening-caption-line strong {
+	color: #f0ca8f;
+	font-size: 0.88em;
+	font-weight: 700;
+}
 #hollow-opening[data-large-letter] #opening-caption-line { font-size: clamp(20px, 2.9vw, 30px); }
 :is(#opening-buffering, #opening-paused) {
 	--status-edge: max(12px, env(safe-area-inset-left) + 6px, env(safe-area-inset-right) + 6px);
@@ -595,10 +600,15 @@ body {
 }
 @media (max-height: 320px) {
 	#hollow-opening[open]:not([data-reading]):is([data-video-paused], :has(> #opening-buffering:not([hidden]))) {
-		grid-template-rows: minmax(50px, 1fr) auto auto;
+		grid-template-rows: minmax(min-content, 1fr) auto auto;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		touch-action: pan-y;
+	}
+	#hollow-opening[open]:not([data-reading]):is([data-video-paused], :has(> #opening-buffering:not([hidden]))) video {
+		position: absolute;
+		grid-area: 1 / 1 / 2 / 2;
+		inset: 0;
 	}
 	#hollow-opening:not([data-reading]):is([data-video-paused], :has(> #opening-buffering:not([hidden]))) #opening-caption-line {
 		grid-row: 2;
@@ -617,9 +627,9 @@ body {
 		margin-bottom: max(4px, env(safe-area-inset-bottom));
 	}
 	#opening-caption-line { margin-bottom: 2px; padding: 2px 7px; line-height: 1.15; }
-	:is(#opening-buffering, #opening-paused) { margin-top: max(3px, env(safe-area-inset-top)); padding: 0 6px; }
+	:is(#opening-buffering, #opening-paused) { z-index: 1; margin-top: max(3px, env(safe-area-inset-top)); padding: 0 6px; }
 }
-@media (max-width: 300px) and (max-height: 320px) {
+@media (max-width: 360px) and (max-height: 320px) {
 	:is(#opening-buffering, #opening-paused) { gap: 4px; }
 	#hollow-opening :is(#opening-buffering, #opening-paused) button { padding-inline: 7px; }
 }
@@ -720,7 +730,7 @@ window.hollowSetRiverTransition = (visible, afterPaint) => {
 			</div>
 		</div>
 
-		<script src="hollow-opening.js?v=phone-captions-1206"></script>
+		<script src="hollow-opening.js?v=caption-speakers-1210"></script>
 		<script>
 // Android in-app browsers (the wallet, X, Facebook) call themselves "Version/4.0 Chrome/... Safari/...". Godot's
 // loader takes that for Safari 4 and refuses to start. Say Chrome, as the phone's own browser does.
