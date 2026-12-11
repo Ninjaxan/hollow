@@ -572,11 +572,12 @@ body {
 	#hollow-opening[data-reading] .opening-actions { width: 100%; }
 	#hollow-opening[data-reading] .opening-actions button {
 		flex: 1;
-		padding-inline: 5px;
+		padding: 5px;
 		font-size: 13px;
 		line-height: 1.2;
 		white-space: normal;
 		overflow-wrap: anywhere;
+		text-wrap: balance;
 	}
 	#hollow-opening:not([data-reading]) .opening-actions {
 		display: grid;
@@ -595,6 +596,7 @@ body {
 	#hollow-opening:has(.opening-prompt:not([hidden]) > #opening-load-message:not([hidden])) :is([data-read], [data-skip]) { flex: 1; }
 }
 @media (max-width: 320px) {
+	#hollow-opening[data-reading] .opening-letter { padding-inline: 12px; }
 	#hollow-opening:not([data-reading]) .opening-actions :is([data-toggle], [data-mute]) {
 		padding-inline: 2px;
 		font-size: 13px;
