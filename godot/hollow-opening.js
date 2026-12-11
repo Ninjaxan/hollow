@@ -280,8 +280,8 @@
 
     const updatePosition = () => {
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
-      const elapsed = pendingSeek ?? video.currentTime;
-      position.disabled = reading || loadFailed || duration <= 0;
+      const elapsed = pendingSeek ?? retryPosition ?? video.currentTime;
+      position.disabled = reading || loadFailed || retryPosition !== null || duration <= 0;
       rewind.disabled = position.disabled;
       forward.disabled = position.disabled;
       const hidePlaybackOptions = !videoRequested || reading || loadFailed;
