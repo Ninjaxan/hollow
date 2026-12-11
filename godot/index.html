@@ -608,10 +608,11 @@ body {
 	}
 }
 @container (max-width: 210px) {
-	#hollow-opening:not([data-reading]) .opening-actions :is([data-toggle], [data-mute]) {
+	#hollow-opening:not([data-reading]) .opening-actions :is([data-toggle], [data-mute], [data-skip]) {
 		padding-inline: 0;
 		font-size: 12px;
 		letter-spacing: -0.2px;
+		text-wrap: balance;
 	}
 }
 @media (max-width: 380px) and (max-height: 460px) and (orientation: landscape) {
