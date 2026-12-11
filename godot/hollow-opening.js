@@ -525,7 +525,8 @@
       if (reading && readerViewport === readerViewportSize() && readerScrollTop !== prompt.scrollTop) return getReadingPlace();
       return readingPlace;
     };
-    window.addEventListener('pagehide', () => saveReadingPlace(originalReadingPlace()), { signal });
+    const rememberReadingPlace = () => saveReadingPlace(originalReadingPlace());
+    window.addEventListener('pagehide', rememberReadingPlace, { signal });
     const closeTranscript = () => {
       readingPlace = originalReadingPlace();
       placeBeforeFind = null;
@@ -634,7 +635,9 @@
       playLine(lineReplay);
     }, { signal });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !pausedForResume && prompt.hidden && !video.ended) pausePlayback();
+      if (!document.hidden) return;
+      rememberReadingPlace();
+      if (!pausedForResume && prompt.hidden && !video.ended) pausePlayback();
     }, { signal });
     skip.addEventListener('click', finish, { signal });
     play.addEventListener('click', () => {
