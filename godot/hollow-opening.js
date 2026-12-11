@@ -826,6 +826,11 @@
       if (reachedSeekTarget() && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) finishSeek();
       else updatePosition();
     }, { signal });
+    video.addEventListener('canplay', () => {
+      // A paused retry can finish buffering without another position update.
+      if (retryPosition !== null && reachedSeekTarget()
+        && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) finishSeek();
+    }, { signal });
     video.addEventListener('timeupdate', () => {
       const now = video.currentTime;
       if (lastTick !== null && !video.seeking && now > lastTick && now - lastTick < 1.5) letterPlayed += Math.max(0, Math.min(now, letterEnd) - lastTick);
