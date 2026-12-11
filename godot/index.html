@@ -605,6 +605,10 @@ body {
 	#status-wordmark { width: min(250px, 80vw); }
 }
 @media (orientation: landscape) and (max-height: 240px) {
+	.opening-prompt:has(> #opening-load-message[hidden] + [data-play]:not([hidden])) {
+		max-height: calc(100% - 4px);
+		padding: 5px;
+	}
 	#hollow-opening:has(.opening-prompt:not([hidden]) > #opening-load-message:not([hidden])) .opening-prompt {
 		max-height: calc(100% - 8px);
 		padding: 8px;
@@ -643,6 +647,9 @@ body {
 	.opening-position .status-label { flex: none; margin-bottom: 0; }
 	.opening-title { display: none; }
 	.opening-scrub { flex: 1; min-width: 0; }
+}
+@media (max-width: 620px) and (max-height: 400px) {
+	#hollow-opening .opening-position:has(#opening-position-slider:disabled) { display: none; }
 }
 @media (max-height: 320px) {
 	#hollow-opening[open]:not([data-reading]):is([data-video-paused], :has(> #opening-buffering:not([hidden]))) {
