@@ -785,6 +785,7 @@
         showPausedReplay();
       }
       if (!video.paused && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) clearLoading();
+      else if (!buffering.hidden) bufferMessage.textContent = 'Loading video…';
     };
     video.addEventListener('loadedmetadata', () => {
       if (!loadFailed && retryPosition !== null && Number.isFinite(video.duration)) {
