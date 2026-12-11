@@ -290,7 +290,10 @@
     const canSeek = () => !loadFailed && retryPosition === null && Number.isFinite(video.duration) && video.duration > 0;
     const showPausedReplay = (completedCue = null) => {
       const cue = completedCue ?? cueByParagraph.get(currentLetterLine());
-      if (!cue || !canSeek()) return;
+      if (!cue || !canSeek()) {
+        clearLineReplay();
+        return;
+      }
       lineReplay = cue;
       const label = completedCue ? 'Replay again' : 'Replay line';
       replayAgain.textContent = label;
@@ -559,7 +562,10 @@
 
     const updateLetterReplay = () => {
       const line = transcript.querySelector('p[aria-current]');
-      if (!line || !canSeek()) return;
+      if (!line || !canSeek()) {
+        replayLine.hidden = true;
+        return;
+      }
       line.after(replayLine);
       replayLine.hidden = false;
     };
@@ -771,9 +777,7 @@
     video.addEventListener('error', () => {
       if (videoRequested) offerRetry();
     }, { signal });
-    const finishPositionRestore = () => {
-      if (retryPosition === null) return;
-      retryPosition = null;
+    const syncPausedPosition = () => {
       if (reading) {
         const place = getReadingPlace();
         const line = currentLetterLine();
@@ -787,7 +791,13 @@
         updateLetterReplay();
         restoreReadingPlace(place);
         showPausedReplay();
+      } else if (pausedForResume && prompt.hidden) {
+        showPausedReplay();
       }
+    };
+    const finishPositionRestore = () => {
+      if (retryPosition === null) return;
+      retryPosition = null;
       if (video.paused) return;
       if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) clearLoading();
       else {
@@ -802,7 +812,7 @@
         seekTo(retryPosition);
         if (!seekInFlight) {
           finishPositionRestore();
-          if (pausedForResume && !reading && prompt.hidden) showPausedReplay();
+          syncPausedPosition();
         }
       }
       updatePosition();
@@ -816,7 +826,7 @@
       pendingSeek = null;
       if (target !== null) seekTo(target);
       updatePosition();
-      if (!seekInFlight && pausedForResume && !reading && prompt.hidden) showPausedReplay();
+      if (!seekInFlight) syncPausedPosition();
     };
     video.addEventListener('seeked', finishSeek, { signal });
     const reachedSeekTarget = () => seekInFlight && !video.seeking
