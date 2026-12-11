@@ -256,9 +256,10 @@
       return letterParagraphs.reduce((latest, paragraph) =>
         Number(paragraph.dataset.start) <= elapsed ? paragraph : latest, null);
     };
+    const canSeek = () => !loadFailed && retryPosition === null && Number.isFinite(video.duration) && video.duration > 0;
     const showPausedReplay = (completedCue = null) => {
       const cue = completedCue ?? cueByParagraph.get(currentLetterLine());
-      if (!cue || loadFailed || !Number.isFinite(video.duration) || video.duration <= 0) return;
+      if (!cue || !canSeek()) return;
       lineReplay = cue;
       const label = completedCue ? 'Replay again' : 'Replay line';
       replayAgain.textContent = label;
@@ -281,7 +282,7 @@
     const updatePosition = () => {
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
       const elapsed = pendingSeek ?? retryPosition ?? video.currentTime;
-      position.disabled = reading || loadFailed || retryPosition !== null || duration <= 0;
+      position.disabled = reading || !canSeek();
       rewind.disabled = position.disabled;
       forward.disabled = position.disabled;
       const hidePlaybackOptions = !videoRequested || reading || loadFailed;
@@ -507,6 +508,13 @@
       toggle.focus({ preventScroll: true });
     };
 
+    const updateLetterReplay = () => {
+      const line = transcript.querySelector('p[aria-current]');
+      if (!line || !canSeek()) return;
+      line.after(replayLine);
+      replayLine.hidden = false;
+    };
+
     const openTranscript = () => {
       pausePlayback();
       reading = true;
@@ -522,10 +530,7 @@
       const currentLine = currentLetterLine();
       currentLine?.setAttribute('aria-current', 'true');
       findLine.hidden = !currentLine;
-      if (currentLine && !loadFailed && Number.isFinite(video.duration) && video.duration > 0) {
-        currentLine.after(replayLine);
-        replayLine.hidden = false;
-      }
+      updateLetterReplay();
       if (readingPlace) {
         restoreReadingPlace(readingPlace);
       } else {
@@ -696,12 +701,19 @@
     const finishPositionRestore = () => {
       if (retryPosition === null) return;
       retryPosition = null;
+      if (reading) {
+        updateLetterReplay();
+        showPausedReplay();
+      }
       if (!video.paused && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) clearLoading();
     };
     video.addEventListener('loadedmetadata', () => {
       if (!loadFailed && retryPosition !== null && Number.isFinite(video.duration)) {
         seekTo(retryPosition);
-        if (!seekInFlight) finishPositionRestore();
+        if (!seekInFlight) {
+          finishPositionRestore();
+          if (pausedForResume && !reading && prompt.hidden) showPausedReplay();
+        }
       }
       updatePosition();
     }, { signal });
