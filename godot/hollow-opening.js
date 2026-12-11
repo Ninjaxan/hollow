@@ -315,6 +315,7 @@
       if (replayFrame !== null) video.cancelVideoFrameCallback(replayFrame);
       replayFrame = null;
     };
+    const replayForResume = () => replayToResume ?? (replayAgain.hidden ? lineReplay : null);
 
     const updatePosition = () => {
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
@@ -398,7 +399,9 @@
 
     const offerPlay = (retry = false) => {
       clearLoading();
+      const interruptedCue = replayForResume();
       clearLineReplay();
+      replayToResume = interruptedCue;
       dialog.removeAttribute('data-video-paused');
       toggle.hidden = true;
       play.hidden = false;
@@ -447,7 +450,7 @@
       if (video.getAttribute('src') !== source || video.error) video.src = source;
     };
 
-    const start = (replayCue = replayToResume ?? (replayAgain.hidden ? lineReplay : null)) => {
+    const start = (replayCue = replayForResume()) => {
       clearLoading();
       clearLineReplay();
       lineReplay = replayCue;
