@@ -819,10 +819,11 @@
       if (!seekInFlight && pausedForResume && !reading && prompt.hidden) showPausedReplay();
     };
     video.addEventListener('seeked', finishSeek, { signal });
+    const reachedSeekTarget = () => seekInFlight && !video.seeking
+      && (retryPosition === null || Math.abs(video.currentTime - seekTarget(retryPosition)) <= 0.15);
     video.addEventListener('timeupdate', () => {
-      // A paused scrub can report its new position without emitting seeked or playing.
-      if (retryPosition === null && seekInFlight && !video.seeking
-        && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) finishSeek();
+      // A paused video can report its new position without emitting seeked or playing.
+      if (reachedSeekTarget() && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) finishSeek();
       else updatePosition();
     }, { signal });
     video.addEventListener('timeupdate', () => {
@@ -837,9 +838,7 @@
     video.addEventListener('waiting', armTimeout, { signal });
     video.addEventListener('playing', () => {
       if (pausedForResume || loadFailed) return;
-      if (seekInFlight && !video.seeking
-        && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
-        && (retryPosition === null || Math.abs(video.currentTime - seekTarget(retryPosition)) <= 0.15)) finishSeek();
+      if (reachedSeekTarget() && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) finishSeek();
       if (retryPosition === null) clearLoading();
       prompt.hidden = true;
       toggle.hidden = false;
