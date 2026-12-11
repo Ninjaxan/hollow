@@ -662,6 +662,20 @@ body {
 	:is(#opening-buffering, #opening-paused) { gap: 4px; }
 	#hollow-opening :is(#opening-buffering, #opening-paused) button { padding-inline: 7px; }
 }
+@media (prefers-contrast: more) {
+	#opening-caption-line {
+		border-top-color: #e4c28d;
+		background: #0b0909;
+		color: #fff8eb;
+	}
+	#opening-caption-line strong { color: #ffda97; }
+	#hollow-opening :is(.opening-actions, .opening-scrub) button:enabled { border-color: #d1a774; }
+	#hollow-opening[data-reading] .opening-letter { background: #f3dfb8; color: #1b130d; }
+	#hollow-opening[data-reading] .opening-letter p[aria-current="true"] {
+		background: #e1b57b;
+		box-shadow: 0 0 0 3px #e1b57b;
+	}
+}
 		</style>
 		<noscript><style>#status-card .status-label, #status-progress { display: none; }</style></noscript>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="hollow-orchard-search.icon.png" />
