@@ -275,6 +275,7 @@
     let pendingSeek = null;
     let retryPosition = null;
     let lineReplay = null;
+    let replayToResume = null;
     let replayFrame = null;
     // 12-06: seconds of Mara's letter actually played (a drag past it doesn't count as hearing it).
     const letterEnd = Math.max(...letterParagraphs.map((line) => Number(line.dataset.end) || 0));
@@ -305,6 +306,7 @@
     };
     const clearLineReplay = () => {
       lineReplay = null;
+      replayToResume = null;
       replayAgain.hidden = true;
       if (pausedCaptionCue) {
         pausedCaptionCue = null;
@@ -445,9 +447,10 @@
       if (video.getAttribute('src') !== source || video.error) video.src = source;
     };
 
-    const start = () => {
+    const start = (replayCue = replayToResume ?? (replayAgain.hidden ? lineReplay : null)) => {
       clearLoading();
-      if (!replayAgain.hidden) clearLineReplay();
+      clearLineReplay();
+      lineReplay = replayCue;
       requestVideo();
       const sourceChanged = video.getAttribute('src') !== source;
       if (loadFailed || sourceChanged) {
@@ -473,9 +476,13 @@
         if (error.name === 'NotAllowedError') offerPlay();
         else offerRetry();
       });
+      if (lineReplay && typeof video.requestVideoFrameCallback === 'function') {
+        replayFrame = video.requestVideoFrameCallback(checkReplayFrame);
+      }
     };
 
     const pausePlayback = (completedCue = null) => {
+      const interruptedCue = pausedForResume ? replayToResume : lineReplay;
       pausedForResume = true;
       playRequest = null;
       clearLoading();
@@ -489,10 +496,12 @@
       pausedQuality.textContent = source === smallerSource ? 'Full quality' : 'Smaller video';
       pausedQuality.title = source === smallerSource ? 'Resume with full-quality video' : 'Resume with a smaller video';
       showPausedReplay(completedCue);
+      if (!completedCue) replayToResume = interruptedCue;
     };
 
     const checkReplayEnd = () => {
-      if (lineReplay && !video.paused && !video.seeking && !seekInFlight && video.currentTime >= lineReplay.endTime) {
+      if (lineReplay && retryPosition === null && !video.paused && !video.seeking && !seekInFlight
+        && video.currentTime >= lineReplay.endTime) {
         pausePlayback(lineReplay);
       }
     };
@@ -509,12 +518,7 @@
     const playLine = (range) => {
       focusVideoView();
       requestSeek(range.startTime);
-      clearLineReplay();
-      lineReplay = range;
-      start();
-      if (typeof video.requestVideoFrameCallback === 'function') {
-        replayFrame = video.requestVideoFrameCallback(checkReplayFrame);
-      }
+      start(range);
     };
 
     const togglePlayback = () => {
