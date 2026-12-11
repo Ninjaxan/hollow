@@ -312,7 +312,13 @@ body {
 	accent-color: #d1a774;
 }
 #opening-position-slider:enabled { cursor: pointer; }
-.opening-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.opening-actions {
+	--opening-action-gap: 4px;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--opening-action-gap);
+}
 #hollow-opening button {
 	min-height: 44px;
 	min-width: 44px;
@@ -581,7 +587,7 @@ body {
 	}
 	#hollow-opening:not([data-reading]) .opening-actions {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(max(44px, calc((100% - 3 * var(--opening-action-gap)) / 4)), 1fr));
 		width: 100%;
 	}
 	#hollow-opening:not([data-reading]) [data-read] {
