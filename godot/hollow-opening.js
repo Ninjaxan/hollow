@@ -340,12 +340,16 @@
 
     const requestSeek = (seconds) => {
       if (position.disabled) return;
-      clearLineReplay();
-      if (video.seeking) pendingSeek = seconds;
-      else {
+      if (video.seeking) {
+        clearLineReplay();
+        pendingSeek = seconds;
+      } else {
+        const seekWasPending = seekInFlight || pendingSeek !== null;
         pendingSeek = null;
         seekInFlight = false;
         seekTo(seconds);
+        if (seekInFlight) clearLineReplay();
+        else if (seekWasPending && pausedForResume) showPausedReplay();
       }
       updatePosition();
     };
@@ -505,6 +509,7 @@
     const playLine = (range) => {
       focusVideoView();
       requestSeek(range.startTime);
+      clearLineReplay();
       lineReplay = range;
       start();
       if (typeof video.requestVideoFrameCallback === 'function') {
