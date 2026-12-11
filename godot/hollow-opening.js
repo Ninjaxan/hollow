@@ -452,7 +452,13 @@
       checkReplayEnd();
       if (lineReplay && replayAgain.hidden) replayFrame = video.requestVideoFrameCallback(checkReplayFrame);
     };
+    const focusVideoView = () => {
+      dialog.scrollTop = 0;
+      dialog.focus({ preventScroll: true });
+    };
+
     const playLine = (range) => {
+      focusVideoView();
       requestSeek(range.startTime);
       lineReplay = range;
       start();
@@ -565,7 +571,6 @@
     replayAgain.addEventListener('click', () => {
       if (replayAgain.hidden || !lineReplay) return;
       playLine(lineReplay);
-      toggle.focus({ preventScroll: true });
     }, { signal });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !pausedForResume && prompt.hidden && !video.ended) pausePlayback();
@@ -593,10 +598,7 @@
       switchVideoSource(preferredQuality === 'small' ? smallerSource : fullSource);
     }, { signal });
     toggle.addEventListener('click', () => {
-      if (pausedForResume && dialog.scrollTop > 0) {
-        dialog.scrollTop = 0;
-        dialog.focus({ preventScroll: true });
-      }
+      if (pausedForResume && dialog.scrollTop > 0) focusVideoView();
       togglePlayback();
     }, { signal });
     video.addEventListener('click', () => {
