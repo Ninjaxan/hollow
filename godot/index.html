@@ -119,12 +119,16 @@ body {
 	width: min(320px, 100%);
 	padding: 16px 18px;
 	max-height: 52vh;
+	border-radius: 12px;
+	background: #181614;
+	box-shadow: none;
 	overflow-y: auto;
 	touch-action: pan-y;
 }
+#status :is(#status-card, #status-notice)::before { content: none; }
 #status :is(#status-card, #status-notice)[data-offline] {
-	--wood: #312019;
 	--rim: #a67257;
+	background: #2b1e18;
 }
 .status-label {
 	display: flex;
@@ -156,13 +160,12 @@ body {
 	width: 100%;
 	height: 8px;
 	appearance: none;
-	border: 1px solid #806242;
+	border: 1px solid #91724e;
 	border-radius: 5px;
 	background: #30231a;
-	color: var(--brass);
 }
 #status-progress:indeterminate {
-	background: repeating-linear-gradient(135deg, #30231a 0 5px, #594531 5px 9px);
+	border-style: dashed;
 }
 #status-progress::-webkit-progress-bar { border-radius: 4px; background: transparent; }
 #status-progress::-webkit-progress-value { border-radius: 4px; background: var(--brass); }
@@ -192,6 +195,7 @@ body {
 	margin-top: 12px;
 	padding: 6px 12px;
 	border: 1px solid var(--brass);
+	border-radius: 5px;
 	background: #35271c;
 	color: inherit;
 	font: 600 14px system-ui, sans-serif;
@@ -663,7 +667,12 @@ body {
 	#status-wordmark { max-height: 22vh; }
 	#status-card { max-height: 58vh; }
 	#status:has(#status-stall-retry:not([hidden])) #status-wordmark { max-height: var(--stall-wordmark-height); }
-	#status-card:has(> #status-stall-retry:not([hidden])) { max-height: var(--stall-card-height); }
+	#status-card:has(> #status-stall-retry:not([hidden])) {
+		max-height: var(--stall-card-height);
+		padding-block: 7px;
+	}
+	#status-card:has(> #status-stall-retry:not([hidden])) .status-label { margin-bottom: 3px; }
+	#status-card:has(> #status-stall-retry:not([hidden])) #status-progress:indeterminate { display: none; }
 	#status:has(> #status-notice:not([hidden])) #status-wordmark { max-height: 20vh; }
 	#status-notice { max-height: 64vh; }
 	#status-error { font-size: 16px; line-height: 1.25; }
@@ -806,7 +815,7 @@ body {
 	}
 	#status-progress { border-color: var(--rim); }
 	#status-progress:indeterminate {
-		background: repeating-linear-gradient(135deg, #30231a 0 5px, #876341 5px 9px);
+		border-color: var(--brass);
 	}
 	#opening-caption-line {
 		border-top-color: #e4c28d;
